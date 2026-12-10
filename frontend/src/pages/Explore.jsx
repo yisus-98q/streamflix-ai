@@ -1,7 +1,7 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import { api } from '../api.js'
-import Grid from '../components/Grid.jsx'
+import TitleCard from '../components/TitleCard.jsx'
 
 /** Arbol de generos con conteos; componente RECURSIVO (cada nodo se pinta a si mismo y a sus hijos). */
 function GenreNode({ node, depth, selected, onSelect }) {
@@ -23,11 +23,41 @@ function GenreNode({ node, depth, selected, onSelect }) {
   )
 }
 
+const EMPTY = { q: '', type: '', genre: '', yearFrom: '', yearTo: '', maxDuration: '', minRating: '', sort: 'relevance' }
+const GAP = 16
+
+/** Cuantas tarjetas caben sin desplazamiento: filas segun el alto disponible y columnas segun el ancho. */
+function useFit(ref) {
+  const [fit, setFit] = useState({ cols: 6, rows: 2, w: 160 })
+  useLayoutEffect(() => {
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect
+      if (window.innerWidth <= 900 || height < 120) return setFit({ cols: 0, rows: 0, w: 0 }) // movil: rejilla normal de 12
+      const rows = Math.max(1, Math.floor((height + GAP) / (210 + GAP)))
+      const h = (height - GAP * (rows - 1)) / rows
+      const w = Math.min(h / 1.5, 230)
+      const cols = Math.max(1, Math.floor((width + GAP) / (w + GAP)))
+      setFit({ cols, rows, w: Math.floor(w) })
+    })
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [])
+  return fit
+}
+
 export default function Explore() {
   const { userId, version } = useContext(AppContext)
-  const [f, setF] = useState({ q: '', type: '', genre: '', yearFrom: '', yearTo: '', maxDuration: '', minRating: '', sort: 'relevance' })
+  const [f, setF] = useState(EMPTY)
   const [items, setItems] = useState(null)
   const [tree, setTree] = useState(null)
+  const [pageNo, setPageNo] = useState(0)
+  const area = useRef(null)
+  const fit = useFit(area)
+  const perPage = fit.cols ? fit.cols * fit.rows : 12
+  const pages = items ? Math.max(1, Math.ceil(items.length / perPage)) : 1
+  const current = Math.min(pageNo, pages - 1)
+  const visible = items?.slice(current * perPage, (current + 1) * perPage)
+  useEffect(() => setPageNo(0), [f])
 
   useEffect(() => { api.genres().then(setTree) }, [])
   useEffect(() => {
@@ -38,15 +68,17 @@ export default function Explore() {
 
   return (
     <div className="explore">
-      <h1 className="page-title">Explorar</h1>
-      <div className="search glass">
-        <span aria-hidden="true">⌕</span>
-        <input value={f.q} onChange={set('q')} placeholder="Busca por título, género, director, actor o tema (p. ej. «espacio», «mafia 2021»)" aria-label="Buscador inteligente" />
-      </div>
-      <div className="tabs" role="tablist">
-        {[['', 'Todo'], ['PELICULA', 'Películas'], ['SERIE', 'Series']].map(([v, l]) => (
-          <button key={l} role="tab" aria-selected={f.type === v} className={f.type === v ? 'on' : ''} onClick={() => setF({ ...f, type: v })}>{l}</button>
-        ))}
+      <div className="explore-top">
+        <h1 className="page-title">Explorar</h1>
+        <div className="search glass">
+          <span aria-hidden="true">⌕</span>
+          <input value={f.q} onChange={set('q')} placeholder="Busca por título, género, director, actor o tema (p. ej. «espacio», «mafia 2021»)" aria-label="Buscador inteligente" />
+        </div>
+        <div className="tabs" role="tablist">
+          {[['', 'Todo'], ['PELICULA', 'Películas'], ['SERIE', 'Series']].map(([v, l]) => (
+            <button key={l} role="tab" aria-selected={f.type === v} className={f.type === v ? 'on' : ''} onClick={() => setF({ ...f, type: v })}>{l}</button>
+          ))}
+        </div>
       </div>
       <div className="explore-layout">
         <aside className="filters glass">
@@ -66,11 +98,30 @@ export default function Explore() {
               <option value="relevance">Relevancia</option><option value="rating">Valoración</option><option value="year">Más recientes</option><option value="duration">Duración</option><option value="title">Título</option>
             </select>
           </label>
-          <button className="btn ghost" onClick={() => setF({ q: '', type: '', genre: '', yearFrom: '', yearTo: '', maxDuration: '', minRating: '', sort: 'relevance' })}>Limpiar filtros</button>
+          <button className="btn ghost" onClick={() => setF(EMPTY)}>Limpiar filtros</button>
         </aside>
-        <div>
-          <p className="muted">{items ? `${items.length} títulos` : 'Cargando…'}{f.genre && ` · ${f.genre}`}</p>
-          <Grid items={items} empty="Ningún título coincide con la búsqueda. Prueba con menos filtros." />
+        <div className="explore-results">
+          <div className="results-bar">
+            <p className="muted">{items ? `${items.length} títulos` : 'Cargando…'}{f.genre && ` · ${f.genre}`}</p>
+            {pages > 1 && (
+              <div className="pager" role="navigation" aria-label="Páginas de resultados">
+                <button className="icon-btn" onClick={() => setPageNo(current - 1)} disabled={current === 0} aria-label="Página anterior">‹</button>
+                <span>{current + 1} / {pages}</span>
+                <button className="icon-btn" onClick={() => setPageNo(current + 1)} disabled={current >= pages - 1} aria-label="Página siguiente">›</button>
+              </div>
+            )}
+          </div>
+          <div className="results-area" ref={area}>
+            {!items ? (
+              <div className="grid">{Array.from({ length: perPage }, (_, i) => <div key={i} className="card skeleton" />)}</div>
+            ) : !items.length ? (
+              <p className="empty glass">Ningún título coincide con la búsqueda. Prueba con menos filtros.</p>
+            ) : (
+              <div className="grid" style={fit.cols ? { gridTemplateColumns: `repeat(${fit.cols}, ${fit.w}px)` } : undefined}>
+                {visible.map((c) => <TitleCard key={c.title.id} card={c} />)}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

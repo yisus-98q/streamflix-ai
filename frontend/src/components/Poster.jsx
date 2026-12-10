@@ -68,14 +68,14 @@ function Motif({ genre, r, c, gid }) {
   }
 }
 
-export default function Poster({ title, wide = false }) {
+function Poster({ title, wide = false }) {
   const genre = title.genres[0]
   const c = PALETTES[genre] || PALETTES['Drama']
   const id = `p${title.id}${wide ? 'w' : ''}`
   const motif = useMemo(() => <Motif genre={genre} r={rng(title.id)} c={c} gid={`${id}glow`} />, [title.id, genre, id])
   const vb = wide ? '0 40 200 140' : '0 0 200 300'
   return (
-    <svg className="poster" style={{ filter: `hue-rotate(${(rng(title.id + 999)() - 0.5) * 12}deg)` }} viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Póster de ${title.title}`}>
+    <svg className="poster" viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Póster de ${title.title}`}>
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor={c[1]} /><stop offset="1" stopColor={c[0]} />
@@ -97,3 +97,6 @@ export default function Poster({ title, wide = false }) {
     </svg>
   )
 }
+
+// El SVG solo depende del titulo: no se vuelve a dibujar al cambiar de pagina o de filtros si el titulo es el mismo
+export default React.memo(Poster, (a, b) => a.wide === b.wide && a.title.id === b.title.id && a.title.title === b.title.title && a.title.genres[0] === b.title.genres[0] && a.title.type === b.title.type)
