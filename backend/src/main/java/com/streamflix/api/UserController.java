@@ -23,6 +23,7 @@ public class UserController {
     }
 
     /** Usuarios de prueba (ficticios). */
+    @AdminOnly
     @GetMapping("/users")
     public List<Map<String, Object>> users() {
         return engine.store().users().stream().map(u -> Map.<String, Object>of("id", u.id(), "name", u.name(),

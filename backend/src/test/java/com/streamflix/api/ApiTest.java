@@ -8,6 +8,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.net.URI;
+import java.util.List;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -96,5 +99,16 @@ class ApiTest {
         mvc.perform(get("/api/users/2/home").header("Authorization", admin)).andExpect(status().isOk());
         mvc.perform(post("/api/auth/logout").header("Authorization", admin)).andExpect(status().isOk());
         mvc.perform(get("/api/stats").header("Authorization", admin)).andExpect(status().isUnauthorized());
+    }
+
+    /** Regresion: un USUARIO no puede saltarse los permisos con ";x" ni con letras codificadas (%75 = u). */
+    @Test
+    void userCannotBypassAuthorizationWithPathTricks() throws Exception {
+        String u1 = user(1);
+        for (String p : List.of("/api/users;x", "/api/%75sers", "/api/stats;x", "/api/st%61ts", "/api/survey;x",
+                "/api/evaluation;x", "/api/decision-tree;x", "/api/users;x/2", "/api/users/2;x", "/api/%75sers/2/home",
+                "/api/users/2;x/library", "/api/users/%32/home"))
+            mvc.perform(get(URI.create(p)).header("Authorization", u1)).andExpect(status().isForbidden());
+        mvc.perform(get(URI.create("/api/users;x/1")).header("Authorization", u1)).andExpect(status().isOk());
     }
 }

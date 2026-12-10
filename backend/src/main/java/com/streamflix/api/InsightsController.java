@@ -23,6 +23,7 @@ public class InsightsController {
 
     public InsightsController(EngineService engine, Repository repo) { this.engine = engine; this.repo = repo; }
 
+    @AdminOnly
     @GetMapping("/evaluation")
     public ResponseEntity<?> evaluation() {
         if (engine.report() == null)
@@ -30,11 +31,13 @@ public class InsightsController {
         return ResponseEntity.ok(Map.of("status", engine.evaluating() ? "running" : "done", "report", engine.report()));
     }
 
+    @AdminOnly
     @PostMapping("/evaluation/run")
     public Map<String, Object> runEvaluation() {
         return Map.of("started", engine.runEvaluationAsync());
     }
 
+    @AdminOnly
     @GetMapping("/decision-tree")
     public Map<String, Object> tree() {
         DecisionTreeRecommender r = engine.models().tree();
@@ -54,6 +57,7 @@ public class InsightsController {
         return out;
     }
 
+    @AdminOnly
     @GetMapping("/stats")
     public Map<String, Object> stats() {
         DataStore s = engine.store();
@@ -96,6 +100,7 @@ public class InsightsController {
     }
 
     /** Resumen de las respuestas reales recogidas en la demo. */
+    @AdminOnly
     @GetMapping("/survey")
     public Map<String, Object> surveySummary() {
         List<Map<String, Object>> rows = repo.surveys();

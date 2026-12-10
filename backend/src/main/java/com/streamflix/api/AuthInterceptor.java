@@ -7,17 +7,18 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerMapping;
+
+import java.util.Map;
 
 /**
  * Toda la API exige sesion, salvo el login. El ADMIN accede a todo; un USUARIO solo a sus propios datos
- * (/api/users/{suId}/..., ?userId=suId) y nunca a evaluacion, arbol, estadisticas, lista de usuarios ni resumen de encuestas.
+ * ({userId} o {id} en /api/users/{id}/..., ?userId=suId) y nunca a los endpoints marcados con @AdminOnly.
  * Los endpoints con userId en el cuerpo (asistente, encuesta) lo validan con AuthService.requireOwn.
  */
 @Configuration
 public class AuthInterceptor implements HandlerInterceptor, WebMvcConfigurer {
-    private static final Pattern USER_PATH = Pattern.compile("^/api/users/(\\d+)");
     private final AuthService auth;
 
     public AuthInterceptor(AuthService auth) { this.auth = auth; }
@@ -37,13 +38,18 @@ public class AuthInterceptor implements HandlerInterceptor, WebMvcConfigurer {
         req.setAttribute(AuthService.ATTR, s);
         if (s.admin()) return true;
 
-        String path = req.getRequestURI();
-        boolean adminOnly = path.equals("/api/users") || path.startsWith("/api/evaluation") || path.equals("/api/decision-tree")
-                || path.equals("/api/stats") || (path.equals("/api/survey") && "GET".equals(req.getMethod()));
-        if (adminOnly) return deny(res, 403, "Esta sección es solo para el administrador");
-        Matcher m = USER_PATH.matcher(path);
-        String other = m.find() ? m.group(1) : req.getParameter("userId");
-        if (other != null && !other.equals(String.valueOf(s.userId())))
+        // Se decide sobre el metodo y las variables que Spring ya resolvio, no sobre el texto crudo de la URI:
+        // "/api/users;x" o "/api/%75sers" llegan al mismo metodo que "/api/users" y antes saltaban la comprobacion.
+        if (!(handler instanceof HandlerMethod hm)) return true; // sin controlador: Spring responde 404
+        if (hm.hasMethodAnnotation(AdminOnly.class) || hm.getBeanType().isAnnotationPresent(AdminOnly.class))
+            return deny(res, 403, "Esta sección es solo para el administrador");
+        String pattern = String.valueOf(req.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE));
+        @SuppressWarnings("unchecked")
+        Map<String, String> vars = (Map<String, String>) req.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        String other = vars == null ? null : vars.get("userId");
+        if (other == null && vars != null && pattern.startsWith("/api/users/{id}")) other = vars.get("id");
+        if (other == null) other = req.getParameter("userId");
+        if (other != null && !other.trim().equals(String.valueOf(s.userId())))
             return deny(res, 403, "No puedes acceder a los datos de otro usuario");
         return true;
     }
