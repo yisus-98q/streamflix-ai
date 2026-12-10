@@ -86,13 +86,15 @@ El registro público nunca crea administradores; el rol solo lo cambia un ADMIN 
 ## Administración y multimedia
 
 La sección **Administración** (solo ADMIN; el backend lo exige en todo `/api/admin`) permite crear y editar títulos,
-añadir capítulos, subir portadas, imágenes y vídeos, y escanear la carpeta del título. Cada título tiene su carpeta:
+añadir capítulos, subir portadas, banners, personajes, escenarios, imágenes y vídeos, retirar recursos y escanear la carpeta
+del título. También incluye las pestañas **Cuentas y permisos** y **Evidencias y estadísticas**. Cada título tiene su carpeta:
 
 ```
 STREAMFLIX/PELICULAS/PELICULA_NNN/
   informacion.json      (se reescribe al guardar el título o añadir capítulos)
-  portada/  imagenes/  videos/
-  capitulos/CAPITULO_01/ …
+  portada/  banner/  personajes/  escenarios/  imagenes/  videos/
+  capitulos/CAPITULO_01/
+    imagenes/  video/  metadata.json   (metadata.json se reescribe con cada cambio del título)
 ```
 
 `STREAMFLIX/` está en la raíz del proyecto (cámbiala con `STREAMFLIX_MEDIA`) y no se sube a git.
@@ -100,8 +102,15 @@ Solo se aceptan **jpg, png, webp, mp4 y webm**, y el contenido del archivo debe 
 Los archivos copiados a mano se registran con **Escanear carpeta**; los no válidos se listan con su motivo y nunca se ejecutan.
 El reproductor usa el vídeo real si el título tiene uno; si no, mantiene la simulación de demostración.
 Las URLs de vídeo e imagen llevan una firma temporal (6 h) y dejan de valer al reiniciar el backend.
+**Retirar** (dos clics, sin diálogo) no borra el archivo: lo mueve a `STREAMFLIX/_papelera/PELICULA_NNN/` y quita su registro.
 
-El asistente StreamFlix AI DJ lee sus respuestas con una **voz femenina en español** del navegador (Edge: Dalia/Elvira; Chrome: Google español; Windows: Sabina/Helena). Se puede silenciar con el botón «Voz activada».
+La **ficha de producción** de cada título (contexto, personajes, escenarios, vestuario, paleta y estilo visual) genera
+prompts de portada, banner, personajes, escenarios, fotogramas y vídeo para Google Flow. Todos comparten una «biblia visual»
+para mantener la continuidad; si falta un dato de la ficha, el prompt lo señala en lugar de inventarlo.
+
+El asistente StreamFlix AI puede leer sus respuestas con una voz local en español del sistema (no usa voces de Google).
+Se controla con un único botón **Sonido: activo / inactivo**, que recuerda la elección. El tema claro u oscuro sigue al
+sistema operativo hasta que se elige uno a mano con el botón de la barra.
 
 ## Resultados (datos ficticios, separación cronológica, K = 10)
 

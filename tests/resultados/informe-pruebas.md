@@ -8,7 +8,7 @@ usuarios son **ficticios**. Este informe solo recoge resultados obtenidos en las
 
 | Conjunto | Resultado | Cómo reproducirlo |
 |---|---|---|
-| Pruebas automáticas JUnit | **25 de 25 correctas** (motor 10, API 8, administración 7) | `mvnw.cmd clean install` |
+| Pruebas automáticas JUnit | **27 de 27 correctas** (motor 10, API 8, administración 9) | `mvnw.cmd clean install` |
 | Recorrido E2E contra el backend en marcha (Tomcat real) | **14 de 14 correctos** | `node tests/e2e/e2e.mjs http://localhost:8080 <contraseña admin> <archivo.mp4> <carpeta STREAMFLIX>` |
 | Evaluación de los modelos | Informe regenerado: [`evaluacion.md`](evaluacion.md) | `mvnw.cmd -pl recommendation-engine exec:java -Dexec.args="datasets tests/resultados"` |
 
@@ -16,12 +16,12 @@ Salida de Maven (`clean install`):
 
 ```
 Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.engine.EngineTest
-Tests run: 7, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.api.AdminApiTest
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.api.AdminApiTest
 Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.api.ApiTest
 BUILD SUCCESS
 ```
 
-Salida del recorrido E2E (vídeo de prueba: mp4 real de 9.469.004 bytes):
+Salida del recorrido E2E del 2026-12-09 (vídeo de prueba: mp4 real de 9.469.004 bytes; backend aislado en :8081 con H2 y carpeta multimedia temporal):
 
 ```
 OK   registro de cliente — 200 rol=USUARIO userId=201
@@ -30,15 +30,35 @@ OK   cliente bloqueado en /api/admin
 OK   cliente bloqueado con ruta trucada
 OK   admin crea título — id=121
 OK   admin crea capítulo
-OK   subida de mp4 real — PELICULAS/PELICULA_121/videos/video-11de1530.mp4 9469004 bytes
+OK   subida de mp4 real — PELICULAS/PELICULA_121/videos/video-7ccfce66.mp4 9469004 bytes
 OK   el cliente ve el título con su vídeo
 OK   streaming con URL firmada (sin cabecera de sesión) — 9469004 bytes
 OK   petición Range para avanzar en el vídeo — 206 1000 bytes
 OK   firma manipulada rechazada
 OK   el título nuevo aparece en la búsqueda
 OK   progreso y calificación guardados
-OK   carpeta e informacion.json — capitulos, imagenes, informacion.json, portada, videos · capitulos/CAPITULO_01
+OK   carpeta e informacion.json — banner, capitulos, escenarios, imagenes, informacion.json, personajes, portada, videos · capitulos/CAPITULO_01
 ```
+
+### Optimización de interfaz (F1–F7, 2026-12-09)
+
+Medido en Chrome a 1242×552 px con la sesión de administrador, sobre PostgreSQL 18.6:
+
+| Página | Alto antes (px) | Alto ahora (px) | Nodos DOM |
+|---|---|---|---|
+| Inicio | 3182 | 2707 | 3816 |
+| Explorar | 6814 | 552 (cabe en pantalla, paginado) | 556 |
+| Mi contenido | 963 | 552 | 253 |
+| Perfil | 1913 | 1789 | 838 |
+| StreamFlix AI | 932 | 552 | 266 |
+| Administración | 1218 | 1162 | 538 |
+
+- Sin errores en la consola del navegador recorriendo todas las páginas; memoria JS en uso: 40 MB.
+- Ninguna página desborda en horizontal.
+- Migración de la ficha (`ADD COLUMN IF NOT EXISTS wardrobe, palette`) aplicada sobre PostgreSQL con 120 títulos y 201 cuentas intactos.
+- Nuevas pruebas: `retireMovesFileToTrashAndOnlyAdminCan` y `googleFlowStructureKindsEpisodeFoldersAndPrompts`.
+- Capturas en ambos temas en [`capturas/`](capturas/).
+- No verificado en navegador: el clic real en «Retirar» (lo cubre la prueba JUnit) y las pestañas de Administración con el ratón. La extensión del navegador dejó de entregar clics durante la sesión; las pestañas se comprobaron por script.
 
 ## 2. Cobertura por área (Fase 11)
 
