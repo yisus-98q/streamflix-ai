@@ -7,6 +7,19 @@ y un asistente conversacional con esfera animada (StreamFlix AI DJ).
 > Proyecto académico. **Todo el catálogo, los usuarios y las métricas son ficticios** (generados con semilla fija).
 > StreamFlix es una empresa ficticia; las referencias a Netflix, Spotify o Theoria AI son solo de inspiración.
 
+## Capturas
+
+Tomadas el 10 de diciembre de 2026 sobre la aplicación en marcha (datos ficticios). Todas están en [`capturas/`](capturas/).
+
+| | |
+|---|---|
+| ![Inicio de sesión](capturas/01-login.jpg) Inicio de sesión | ![Inicio](capturas/02-inicio.jpg) Inicio con el destacado personalizado |
+| ![Tarjetas](capturas/03-tarjetas-con-banners.jpg) Recomendaciones con banners | ![Explorar](capturas/04-explorar.jpg) Explorar: búsqueda, taxonomía y filtros |
+| ![Asistente](capturas/05-asistente.jpg) StreamFlix AI: esfera, micrófono y sugerencias | ![Jerga](capturas/06-asistente-jerga-peruana.jpg) Jerga peruana: «pa chillar con mi jerma» |
+| ![Ficha](capturas/07-asistente-ficha.jpg) Ficha sin spoilers de «la primera» | ![Corrección](capturas/08-asistente-correccion.jpg) Corrige «terorr» → terror |
+| ![Administración](capturas/09-administracion.jpg) Administración del catálogo y multimedia | ![Comparación](capturas/10-sistema-anterior-vs-propuesto.jpg) Sistema anterior vs. propuesto |
+| ![Validación cruzada](capturas/11-validacion-cruzada.jpg) Validación cruzada de los modelos | ![Árbol](capturas/12-arbol-de-decision.jpg) Árbol de decisión (CART propio vs. Smile) |
+
 ## Estructura
 
 | Carpeta | Contenido |
