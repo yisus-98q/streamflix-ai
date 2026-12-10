@@ -1,0 +1,23 @@
+@echo off
+REM StreamFlix AI - arranque de la demo (backend + frontend)
+REM Requisitos: JDK 21 (JAVA_HOME) y Node.js. PostgreSQL es opcional: "docker compose up -d".
+setlocal
+if "%JAVA_HOME%"=="" if exist "D:\JDK21\bin\java.exe" set "JAVA_HOME=D:\JDK21"
+cd /d "%~dp0"
+if not exist backend\target\backend-1.0.0.jar (
+  echo Compilando backend y motor de recomendacion...
+  call mvnw.cmd -B -q install -DskipTests || goto :error
+)
+if not exist frontend\node_modules (
+  echo Instalando dependencias del frontend...
+  pushd frontend && call npm install --no-audit --no-fund && popd
+)
+start "StreamFlix backend" cmd /k "cd /d %~dp0backend && "%JAVA_HOME%\bin\java" -jar target\backend-1.0.0.jar"
+start "StreamFlix frontend" cmd /k "cd /d %~dp0frontend && npx vite --port 5173"
+echo Abriendo http://localhost:5173 (el backend tarda unos segundos en arrancar)...
+timeout /t 12 >nul
+start http://localhost:5173
+goto :eof
+:error
+echo Error al compilar. Revisa que JAVA_HOME apunte a un JDK 21.
+pause

@@ -1,0 +1,80 @@
+# StreamFlix AI
+
+Plataforma de streaming de demostración con **sistema de recomendación personalizado**: filtrado colaborativo,
+filtrado por contenido, modelo híbrido, árbol de decisión propio, funciones recursivas, validación cruzada
+y un asistente conversacional con esfera animada (StreamFlix AI DJ).
+
+> Proyecto académico. **Todo el catálogo, los usuarios y las métricas son ficticios** (generados con semilla fija).
+> StreamFlix es una empresa ficticia; las referencias a Netflix, Spotify o Theoria AI son solo de inspiración.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `frontend/` | Interfaz React 19 + Vite (inicio, explorar, mi contenido, perfil, StreamFlix AI, evidencias) |
+| `backend/` | API REST Spring Boot 3.5 (Java 21), PostgreSQL con respaldo automático H2 |
+| `recommendation-engine/` | Motor en Java puro: generador de datos, modelos, árbol CART, recursividad, evaluación, asistente |
+| `datasets/` | CSV del dataset ficticio (`titles.csv`, `users.csv`, `interactions.csv`) |
+| `database/` | `schema.sql` (fuente única para Docker y el backend) |
+| `documentation/` | Arquitectura, algoritmos, infraestructura y costos, casos de éxito |
+| `tests/` | Evidencias de evaluación y cómo ejecutar las pruebas |
+
+## Cómo ejecutarlo
+
+Requisitos: **JDK 21**, **Node.js 20+**. Docker es opcional (para PostgreSQL).
+
+```bash
+# 1. (opcional) PostgreSQL. Si no está levantado, el backend usa H2 en memoria automáticamente.
+docker compose up -d
+
+# 2. Backend + motor (compila, ejecuta las pruebas y arranca en :8080)
+./mvnw install                     # Windows: mvnw.cmd install
+java -jar backend/target/backend-1.0.0.jar     # ejecutar desde la carpeta backend/
+
+# 3. Frontend (http://localhost:5173, redirige /api al backend)
+cd frontend && npm install && npm run dev
+```
+
+En Windows basta con **`iniciar.bat`**, que compila si hace falta y abre las dos ventanas y el navegador.
+
+Al primer arranque el backend siembra la base de datos con el dataset ficticio y lanza la evaluación completa
+en segundo plano (≈20 s); el resultado aparece en la sección **Evidencias**.
+
+### Regenerar el dataset y el informe de evaluación
+
+```bash
+./mvnw -pl recommendation-engine exec:java -Dexec.args="datasets tests/resultados"
+```
+
+## Cuentas y voz
+
+Al abrir la web se pide iniciar sesión. Las cuentas de demostración se crean solas la primera vez:
+
+| Cuenta | Contraseña por defecto | Qué puede hacer |
+|---|---|---|
+| `usuario1` … `usuario200` | `demo123` | Usuario: Inicio, Explorar, Mi contenido, Perfil (con la encuesta) y el asistente, siempre con **sus propios** datos |
+| `admin` | `admin123` | Administrador: todo lo anterior viendo la plataforma como cualquier usuario, más **Evidencias** (métricas, árbol, resultados de la encuesta) |
+
+Cambia las contraseñas con las variables `STREAMFLIX_ADMIN_PASSWORD` y `STREAMFLIX_DEMO_PASSWORD` **antes del primer arranque** (luego quedan guardadas en la tabla `accounts`, cifradas con PBKDF2). El backend aplica los permisos en cada petición: un usuario recibe 403 si pide datos de otro o una sección de administrador.
+
+El asistente StreamFlix AI DJ lee sus respuestas con una **voz femenina en español** del navegador (Edge: Dalia/Elvira; Chrome: Google español; Windows: Sabina/Helena). Se puede silenciar con el botón «Voz activada».
+
+## Resultados (datos ficticios, separación cronológica, K = 10)
+
+| Modelo | Precision@10 | Recall@10 | NDCG@10 | RMSE |
+|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.194 | 0.278 | 0.286 | 0.985 |
+| Filtrado colaborativo | 0.341 | 0.515 | 0.524 | 0.928 |
+| Filtrado por contenido | 0.345 | 0.523 | 0.509 | 0.908 |
+| Híbrido (50/40/10) | 0.368 | 0.557 | 0.573 | 0.856 |
+| **Árbol de decisión** | **0.416** | **0.628** | **0.634** | — |
+
+Informe completo, con validación cruzada de 5 particiones, comparación con el sistema anterior y reglas del árbol:
+[`tests/resultados/evaluacion.md`](tests/resultados/evaluacion.md).
+
+## Documentación
+
+- [Arquitectura y API](documentation/arquitectura.md)
+- [Algoritmos: colaborativo, contenido, híbrido, árbol de decisión, recursividad y validación](documentation/algoritmos.md)
+- [Infraestructura y costos](documentation/infraestructura-costos.md)
+- [Casos de éxito: Netflix, Amazon Prime Video, YouTube](documentation/casos-exito.md)

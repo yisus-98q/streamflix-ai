@@ -1,0 +1,97 @@
+# Evidencias de evaluación - StreamFlix AI
+
+> Resultados obtenidos con datos FICTICIOS generados para la demostración. No son cifras de una empresa real.
+
+Generado: 2026-12-03T23:14:32 · Usuarios: 200 · Títulos: 120 · Interacciones: 10308 · Calificaciones explícitas: 5653 · K = 10
+
+## Validación cruzada (5 particiones)
+
+| Modelo | Precision@K | Recall@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |
+|---|---|---|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.187 ± 0.006 | 0.283 ± 0.013 | 0.264 ± 0.009 | 1.000 | 0.837 | 0.09 | 35 % |
+| Filtrado colaborativo | 0.356 ± 0.003 | 0.552 ± 0.008 | 0.553 ± 0.009 | 0.891 | 0.713 | 1.25 | 96 % |
+| Filtrado por contenido | 0.343 ± 0.003 | 0.525 ± 0.005 | 0.495 ± 0.009 | 0.919 | 0.738 | 1.40 | 100 % |
+| Híbrido | 0.387 ± 0.003 | 0.594 ± 0.009 | 0.606 ± 0.007 | 0.842 | 0.683 | 2.24 | 99 % |
+| Árbol de decisión | 0.395 ± 0.003 | 0.606 ± 0.011 | 0.608 ± 0.010 | - | - | 4.03 | 100 % |
+
+## Separación cronológica (entrena antes de 2026-09-02T18:00, prueba después)
+
+| Modelo | Precision@K | Recall@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |
+|---|---|---|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.194 | 0.278 | 0.286 | 0.985 | 0.821 | 0.05 | 37 % |
+| Filtrado colaborativo | 0.341 | 0.515 | 0.524 | 0.928 | 0.744 | 0.92 | 94 % |
+| Filtrado por contenido | 0.345 | 0.523 | 0.509 | 0.908 | 0.726 | 1.33 | 100 % |
+| Híbrido | 0.368 | 0.557 | 0.573 | 0.856 | 0.694 | 2.06 | 97 % |
+| Árbol de decisión | 0.416 | 0.628 | 0.634 | - | - | 2.83 | 100 % |
+
+**Mejor modelo (NDCG@10 cronológico): Árbol de decisión**
+
+## Sistema anterior vs. propuesto (periodo de prueba cronológico)
+
+| Modelo | Precisión@K | Respuesta (ms/usuario) | Satisfacción (1-5) | Min. vistos/usuario | % completadas | Aciertos |
+|---|---|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.194 | 0.05 | 3.96 | 464 | 65.6 % | 546 |
+| Filtrado colaborativo | 0.341 | 0.92 | 4.32 | 698 | 84.3 % | 785 |
+| Filtrado por contenido | 0.345 | 1.33 | 4.37 | 653 | 85.6 % | 778 |
+| Híbrido | 0.368 | 2.06 | 4.34 | 731 | 84.6 % | 840 |
+| Árbol de decisión | 0.416 | 2.83 | 4.35 | 793 | 83.8 % | 938 |
+
+Satisfacción = calificación (o preferencia implícita escalada a 1-5) de los títulos recomendados que el usuario vio en el periodo de prueba.
+
+## Ajuste de pesos del modelo híbrido
+
+| Colaborativo | Contenido | Popularidad | NDCG@K | Precisión@K |
+|---|---|---|---|---|
+| 1.00 | 0.00 | 0.00 | 0.524 | 0.341 |
+| 0.00 | 1.00 | 0.00 | 0.509 | 0.345 |
+| 0.70 | 0.30 | 0.00 | 0.562 | 0.356 |
+| 0.50 | 0.40 | 0.10 | 0.573 | 0.368 |
+| 0.30 | 0.60 | 0.10 | 0.551 | 0.364 |
+| 0.40 | 0.40 | 0.20 | 0.588 | 0.378 |
+
+## Árbol de decisión: implementación propia vs. Smile
+
+Filas entrenamiento/prueba: 8246 / 2062 · Distribución de clases: {BAJO=1170, MEDIO=2110, ALTO=4966}
+
+| Modelo | Exactitud | Entrenamiento (ms) |
+|---|---|---|
+| CART propio (63 nodos, profundidad 5) | 0.655 | 129 |
+| Smile DecisionTree | 0.667 | 293 |
+| Clase mayoritaria (referencia) | 0.615 | - |
+
+### Reglas del árbol (entrenado con todos los datos)
+
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica ≤ 0.63 Y Valoración del catálogo ≤ 5.95 Y Preferencia por recientes ≤ 0.75 ENTONCES interés BAJO (65% de 376 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica ≤ 0.63 Y Valoración del catálogo ≤ 5.95 Y Preferencia por recientes > 0.75 ENTONCES interés MEDIO (49% de 63 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica ≤ 0.63 Y Valoración del catálogo > 5.95 Y Preferencia por recientes ≤ 0.75 ENTONCES interés MEDIO (43% de 1219 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica ≤ 0.63 Y Valoración del catálogo > 5.95 Y Preferencia por recientes > 0.75 ENTONCES interés MEDIO (44% de 260 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica > 0.63 Y Valoración del catálogo ≤ 6.25 Y Calificación histórica ≤ 0.71 ENTONCES interés MEDIO (43% de 156 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica > 0.63 Y Valoración del catálogo ≤ 6.25 Y Calificación histórica > 0.71 ENTONCES interés ALTO (37% de 249 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica > 0.63 Y Valoración del catálogo > 6.25 Y Géneros vistos antes ≤ 5.50 ENTONCES interés ALTO (42% de 380 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo ≤ 7.05 Y Calificación histórica > 0.63 Y Valoración del catálogo > 6.25 Y Géneros vistos antes > 5.50 ENTONCES interés ALTO (58% de 313 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes ≤ 0.75 Y Calificación histórica ≤ 0.70 Y Valoración del catálogo ≤ 7.55 ENTONCES interés MEDIO (42% de 896 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes ≤ 0.75 Y Calificación histórica ≤ 0.70 Y Valoración del catálogo > 7.55 ENTONCES interés ALTO (54% de 578 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes ≤ 0.75 Y Calificación histórica > 0.70 Y Géneros vistos antes ≤ 4.50 ENTONCES interés ALTO (52% de 286 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes ≤ 0.75 Y Calificación histórica > 0.70 Y Géneros vistos antes > 4.50 ENTONCES interés ALTO (75% de 183 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes > 0.75 Y Valoración del catálogo ≤ 7.65 Y Desajuste de duración ≤ 0.50 ENTONCES interés ALTO (77% de 88 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes > 0.75 Y Valoración del catálogo ≤ 7.65 Y Desajuste de duración > 0.50 ENTONCES interés ALTO (60% de 172 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes > 0.75 Y Valoración del catálogo > 7.65 Y Calificación histórica ≤ 0.64 ENTONCES interés ALTO (79% de 89 casos)
+- SI Género preferido ≤ 0.50 Y Valoración del catálogo > 7.05 Y Preferencia por recientes > 0.75 Y Valoración del catálogo > 7.65 Y Calificación histórica > 0.64 ENTONCES interés ALTO (89% de 91 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica ≤ 0.83 Y Valoración del catálogo ≤ 5.75 Y Calificación histórica ≤ 0.73 ENTONCES interés ALTO (49% de 193 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica ≤ 0.83 Y Valoración del catálogo ≤ 5.75 Y Calificación histórica > 0.73 ENTONCES interés ALTO (60% de 264 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica ≤ 0.83 Y Valoración del catálogo > 5.75 Y Calificación histórica ≤ 0.72 ENTONCES interés ALTO (59% de 216 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica ≤ 0.83 Y Valoración del catálogo > 5.75 Y Calificación histórica > 0.72 ENTONCES interés ALTO (77% de 311 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica > 0.83 Y Valoración del catálogo ≤ 5.75 Y Géneros vistos antes ≤ 2.50 ENTONCES interés ALTO (58% de 45 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica > 0.83 Y Valoración del catálogo ≤ 5.75 Y Géneros vistos antes > 2.50 ENTONCES interés ALTO (82% de 283 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica > 0.83 Y Valoración del catálogo > 5.75 Y Calificación histórica ≤ 0.84 ENTONCES interés ALTO (74% de 31 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo ≤ 6.35 Y Calificación histórica > 0.83 Y Valoración del catálogo > 5.75 Y Calificación histórica > 0.84 ENTONCES interés ALTO (90% de 382 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica ≤ 0.79 Y Valoración del catálogo ≤ 7.05 Y Géneros vistos antes ≤ 8.50 ENTONCES interés ALTO (82% de 401 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica ≤ 0.79 Y Valoración del catálogo ≤ 7.05 Y Géneros vistos antes > 8.50 ENTONCES interés ALTO (73% de 260 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica ≤ 0.79 Y Valoración del catálogo > 7.05 Y Valoración del catálogo ≤ 7.80 ENTONCES interés ALTO (89% de 540 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica ≤ 0.79 Y Valoración del catálogo > 7.05 Y Valoración del catálogo > 7.80 ENTONCES interés ALTO (95% de 166 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo ≤ 6.95 Y Desajuste de duración ≤ 0.50 ENTONCES interés ALTO (95% de 245 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo ≤ 6.95 Y Desajuste de duración > 0.50 ENTONCES interés ALTO (89% de 487 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo > 6.95 Y Géneros vistos antes ≤ 13.50 ENTONCES interés ALTO (95% de 848 casos)
+- SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo > 6.95 Y Géneros vistos antes > 13.50 ENTONCES interés ALTO (99% de 237 casos)
+
+Tiempo total de evaluación: 15.2 s

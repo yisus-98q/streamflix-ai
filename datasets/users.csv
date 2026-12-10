@@ -1,0 +1,202 @@
+# DATOS FICTICIOS DE DEMOSTRACION - StreamFlix AI
+id;name;age;favorite_genres;prefers_recent;preferred_duration
+1;Usuario Demo;70;Ciencia ficción|Aventura;false;LARGA
+2;Clara Benítez;46;Romance|Drama|Comedia;true;MEDIA
+3;Ximena Navarro;43;Suspenso|Crimen;false;CORTA
+4;Sofía Ortega;23;Comedia|Animación;false;LARGA
+5;Daniela Salazar;26;Drama|Documental;true;LARGA
+6;Mateo Benítez;40;Fantasía|Aventura|Animación;false;LARGA
+7;Daniela Mendoza;21;Acción|Crimen|Aventura;true;LARGA
+8;Álvaro Paredes;51;Terror|Fantasía;false;CORTA
+9;Martina Campos;60;Ciencia ficción|Aventura;false;LARGA
+10;Andrés Paredes;26;Drama|Romance|Aventura;false;LARGA
+11;Bruno Vargas;48;Terror|Suspenso|Crimen;true;LARGA
+12;Ximena Rivas;60;Comedia|Animación;false;LARGA
+13;Iván Paredes;56;Documental|Drama|Fantasía;false;LARGA
+14;Paula Navarro;58;Aventura|Fantasía|Animación;false;MEDIA
+15;Álvaro Ortega;40;Acción|Crimen|Suspenso;false;MEDIA
+16;Inés Flores;32;Fantasía|Terror|Romance;false;LARGA
+17;Lucía Ortega;39;Aventura|Ciencia ficción|Acción;true;MEDIA
+18;Gabriel Flores;50;Drama|Romance;true;CORTA
+19;Sofía Campos;39;Crimen|Suspenso;false;MEDIA
+20;Tomás Ibáñez;64;Comedia|Animación|Terror;false;LARGA
+21;Gabriel Ortega;66;Documental|Drama|Romance;false;MEDIA
+22;Daniela Salazar;41;Fantasía|Animación;false;MEDIA
+23;Hugo Ibáñez;61;Suspenso|Crimen|Romance;true;MEDIA
+24;Bruno Salazar;46;Fantasía|Terror;false;LARGA
+25;Clara Rivas;38;Aventura|Ciencia ficción;true;MEDIA
+26;Álvaro Campos;64;Drama|Romance|Acción;false;LARGA
+27;Inés Delgado;20;Suspenso|Crimen;false;CORTA
+28;Diego Cárdenas;59;Comedia|Animación;true;LARGA
+29;Andrés Aguilar;42;Documental|Drama|Suspenso;true;CORTA
+30;Joaquín Aguilar;26;Fantasía|Aventura;false;LARGA
+31;Daniela Salazar;41;Acción|Crimen;false;CORTA
+32;Inés Benítez;26;Fantasía|Terror|Animación;false;MEDIA
+33;Sofía Cárdenas;16;Ciencia ficción|Aventura;false;LARGA
+34;Andrés Ortega;23;Drama|Romance;true;MEDIA
+35;Valeria Castillo;30;Terror|Suspenso;false;LARGA
+36;Andrés Castillo;65;Animación|Comedia|Romance;false;LARGA
+37;Mateo Rojas;49;Documental|Drama|Comedia;false;LARGA
+38;Tomás Delgado;20;Fantasía|Aventura;false;MEDIA
+39;Sebastián Herrera;54;Acción|Crimen|Ciencia ficción;true;CORTA
+40;Valeria Flores;23;Terror|Fantasía|Acción;true;LARGA
+41;Ximena Rivas;32;Aventura|Ciencia ficción;false;CORTA
+42;Camila Vargas;42;Drama|Romance;false;MEDIA
+43;Noa Rojas;68;Terror|Suspenso;false;LARGA
+44;Renata Quispe;36;Comedia|Animación;true;MEDIA
+45;Sebastián Molina;36;Documental|Drama;false;CORTA
+46;Tomás Cárdenas;37;Aventura|Fantasía|Animación;true;CORTA
+47;Lucía Flores;70;Acción|Crimen|Suspenso;false;CORTA
+48;Lucía Molina;38;Terror|Fantasía|Documental;true;CORTA
+49;Renata Rojas;69;Aventura|Ciencia ficción;false;CORTA
+50;Valeria Rivas;21;Drama|Romance|Documental;true;CORTA
+51;Gabriel Delgado;69;Suspenso|Crimen|Terror;false;LARGA
+52;Bruno Mendoza;66;Romance|Comedia;true;CORTA
+53;Mateo Campos;29;Documental|Drama|Romance;true;MEDIA
+54;Mateo Torres;24;Fantasía|Animación;false;MEDIA
+55;Paula Salazar;34;Crimen|Acción|Suspenso;true;CORTA
+56;Valeria Campos;45;Terror|Fantasía|Suspenso;false;CORTA
+57;Daniela Delgado;29;Ciencia ficción|Acción|Aventura;true;LARGA
+58;Mateo Torres;42;Drama|Romance|Comedia;true;LARGA
+59;Lucía Paredes;36;Suspenso|Crimen;false;CORTA
+60;Hugo Paredes;46;Animación|Comedia;true;CORTA
+61;Sebastián Molina;35;Drama|Documental;false;MEDIA
+62;Elena Molina;16;Fantasía|Animación|Aventura;true;CORTA
+63;Clara Salazar;44;Acción|Crimen;false;CORTA
+64;Paula Delgado;64;Terror|Fantasía|Ciencia ficción;false;LARGA
+65;Clara Flores;39;Ciencia ficción|Aventura;false;CORTA
+66;Rodrigo Quispe;59;Drama|Romance;false;CORTA
+67;Clara Navarro;43;Crimen|Suspenso|Terror;true;LARGA
+68;Paula Molina;38;Comedia|Animación;false;CORTA
+69;Andrés Torres;26;Documental|Drama|Terror;true;LARGA
+70;Andrés Cárdenas;56;Fantasía|Aventura;true;MEDIA
+71;Hugo Navarro;34;Acción|Crimen|Suspenso;false;LARGA
+72;Inés Navarro;17;Terror|Fantasía;true;CORTA
+73;Mateo Ibáñez;39;Aventura|Ciencia ficción;true;LARGA
+74;Bruno Molina;31;Drama|Suspenso|Romance;false;MEDIA
+75;Gabriel Flores;35;Crimen|Terror|Suspenso;true;MEDIA
+76;Gabriel Campos;63;Comedia|Romance;true;LARGA
+77;Inés Ortega;46;Drama|Documental|Aventura;false;MEDIA
+78;Hugo Torres;60;Fantasía|Animación;false;LARGA
+79;Camila Flores;25;Crimen|Acción|Suspenso;false;CORTA
+80;Joaquín Molina;44;Terror|Fantasía;false;CORTA
+81;Lucía Ibáñez;20;Aventura|Ciencia ficción;false;LARGA
+82;Camila Delgado;27;Drama|Romance;true;LARGA
+83;Renata Benítez;57;Suspenso|Crimen|Terror;true;CORTA
+84;Lucía Campos;26;Animación|Comedia|Romance;true;LARGA
+85;Sebastián Salazar;59;Documental|Drama|Aventura;false;CORTA
+86;Mateo Delgado;51;Fantasía|Aventura;false;MEDIA
+87;Camila Rojas;19;Crimen|Suspenso;false;CORTA
+88;Iván Quispe;33;Fantasía|Terror;false;CORTA
+89;Lucía Rivas;69;Ciencia ficción|Acción|Aventura;true;LARGA
+90;Sebastián Aguilar;35;Drama|Romance;false;CORTA
+91;Martina Salazar;26;Suspenso|Crimen;false;MEDIA
+92;Bruno Rojas;62;Animación|Romance|Comedia;false;LARGA
+93;Andrés Herrera;54;Documental|Drama|Acción;false;MEDIA
+94;Tomás Cárdenas;59;Aventura|Animación|Fantasía;false;MEDIA
+95;Elena Navarro;25;Crimen|Acción|Suspenso;true;LARGA
+96;Clara Mendoza;46;Fantasía|Terror;true;LARGA
+97;Sofía Paredes;26;Ciencia ficción|Acción|Aventura;false;MEDIA
+98;Paula Rivas;27;Drama|Romance;false;MEDIA
+99;Sebastián Salazar;56;Suspenso|Crimen|Terror;true;LARGA
+100;Noa Ibáñez;46;Animación|Comedia|Romance;false;MEDIA
+101;Bruno Navarro;36;Documental|Drama|Romance;true;CORTA
+102;Gabriel Navarro;61;Fantasía|Aventura|Animación;false;CORTA
+103;Diego Delgado;48;Crimen|Suspenso;false;MEDIA
+104;Lucía Paredes;41;Terror|Fantasía;true;CORTA
+105;Daniela Flores;59;Ciencia ficción|Aventura;false;CORTA
+106;Martina Torres;43;Drama|Romance;false;MEDIA
+107;Andrés Quispe;18;Suspenso|Crimen|Fantasía;true;CORTA
+108;Tomás Castillo;47;Comedia|Animación;false;LARGA
+109;Gabriel Mendoza;62;Drama|Documental;false;LARGA
+110;Lucía Mendoza;31;Aventura|Fantasía|Animación;true;LARGA
+111;Iván Quispe;32;Acción|Suspenso;true;CORTA
+112;Álvaro Salazar;36;Fantasía|Terror|Documental;true;CORTA
+113;Tomás Vargas;22;Ciencia ficción|Aventura|Acción;true;LARGA
+114;Renata Herrera;19;Drama|Romance|Suspenso;true;CORTA
+115;Camila Flores;64;Suspenso|Crimen;false;MEDIA
+116;Joaquín Castillo;55;Comedia|Romance;true;MEDIA
+117;Hugo Molina;20;Documental|Drama;true;LARGA
+118;Lucía Molina;44;Fantasía|Aventura|Animación;true;CORTA
+119;Valeria Castillo;48;Acción|Crimen|Suspenso;true;LARGA
+120;Daniela Cárdenas;41;Terror|Fantasía|Crimen;false;MEDIA
+121;Valeria Salazar;68;Ciencia ficción|Acción;false;LARGA
+122;Andrés Rojas;64;Drama|Romance;true;LARGA
+123;Rodrigo Vargas;55;Crimen|Terror|Suspenso;false;MEDIA
+124;Noa Paredes;67;Comedia|Animación|Romance;true;MEDIA
+125;Daniela Navarro;44;Documental|Drama;true;MEDIA
+126;Daniela Ibáñez;49;Animación|Aventura;false;CORTA
+127;Hugo Herrera;70;Crimen|Suspenso|Acción;true;LARGA
+128;Tomás Aguilar;60;Terror|Fantasía|Animación;false;MEDIA
+129;Paula Paredes;53;Aventura|Acción;false;MEDIA
+130;Diego Flores;36;Drama|Romance|Acción;false;CORTA
+131;Gabriel Rivas;42;Suspenso|Crimen;true;LARGA
+132;Noa Rojas;42;Comedia|Animación|Suspenso;false;MEDIA
+133;Álvaro Herrera;29;Documental|Ciencia ficción|Drama;false;LARGA
+134;Elena Rojas;47;Fantasía|Aventura;false;LARGA
+135;Iván Benítez;46;Crimen|Acción|Suspenso;true;MEDIA
+136;Daniela Mendoza;16;Terror|Fantasía;false;LARGA
+137;Gabriel Cárdenas;42;Ciencia ficción|Acción;false;LARGA
+138;Inés Benítez;35;Drama|Romance;true;MEDIA
+139;Elena Molina;43;Suspenso|Crimen;false;CORTA
+140;Iván Rojas;28;Comedia|Animación|Romance;true;LARGA
+141;Clara Navarro;56;Drama|Documental|Terror;false;LARGA
+142;Mateo Cárdenas;29;Animación|Fantasía;false;LARGA
+143;Iván Delgado;27;Crimen|Suspenso;false;CORTA
+144;Clara Mendoza;61;Fantasía|Terror;true;LARGA
+145;Valeria Rivas;69;Ciencia ficción|Aventura|Acción;false;CORTA
+146;Daniela Castillo;60;Drama|Documental|Romance;false;CORTA
+147;Elena Campos;33;Suspenso|Crimen|Terror;false;LARGA
+148;Elena Campos;46;Comedia|Animación;false;MEDIA
+149;Renata Molina;44;Drama|Documental;true;MEDIA
+150;Elena Aguilar;38;Aventura|Fantasía;true;CORTA
+151;Sebastián Paredes;70;Crimen|Acción;true;LARGA
+152;Renata Mendoza;56;Terror|Fantasía|Suspenso;false;MEDIA
+153;Tomás Castillo;66;Aventura|Ciencia ficción|Acción;true;CORTA
+154;Inés Campos;34;Romance|Drama|Acción;true;MEDIA
+155;Bruno Ibáñez;22;Suspenso|Crimen;false;MEDIA
+156;Elena Mendoza;49;Comedia|Animación|Romance;false;LARGA
+157;Joaquín Navarro;52;Drama|Documental|Crimen;true;MEDIA
+158;Camila Rivas;41;Fantasía|Animación|Aventura;false;LARGA
+159;Clara Quispe;30;Acción|Crimen;true;MEDIA
+160;Joaquín Quispe;27;Terror|Fantasía;false;LARGA
+161;Lucía Salazar;56;Ciencia ficción|Acción;false;MEDIA
+162;Diego Quispe;37;Drama|Romance|Fantasía;true;LARGA
+163;Elena Ortega;52;Crimen|Suspenso|Aventura;false;MEDIA
+164;Mateo Flores;19;Animación|Romance;false;CORTA
+165;Ximena Benítez;23;Documental|Drama;false;MEDIA
+166;Elena Castillo;56;Aventura|Fantasía;true;LARGA
+167;Gabriel Rivas;23;Acción|Crimen;true;CORTA
+168;Bruno Quispe;44;Fantasía|Terror|Comedia;false;LARGA
+169;Joaquín Quispe;68;Ciencia ficción|Aventura;true;LARGA
+170;Lucía Castillo;33;Drama|Animación;false;LARGA
+171;Lucía Torres;36;Crimen|Suspenso|Terror;true;MEDIA
+172;Rodrigo Paredes;27;Comedia|Animación;false;MEDIA
+173;Renata Herrera;41;Documental|Comedia|Drama;true;LARGA
+174;Renata Molina;32;Fantasía|Aventura;false;LARGA
+175;Camila Flores;44;Acción|Crimen;true;CORTA
+176;Andrés Castillo;37;Terror|Fantasía|Documental;true;CORTA
+177;Joaquín Campos;55;Ciencia ficción|Acción;true;CORTA
+178;Valeria Rivas;70;Drama|Romance;false;LARGA
+179;Iván Molina;32;Suspenso|Crimen|Documental;false;LARGA
+180;Tomás Aguilar;65;Comedia|Romance|Animación;true;CORTA
+181;Bruno Campos;35;Documental|Drama;false;CORTA
+182;Sebastián Ibáñez;70;Fantasía|Aventura|Terror;true;LARGA
+183;Gabriel Herrera;66;Acción|Crimen;true;CORTA
+184;Martina Ibáñez;19;Terror|Fantasía;false;LARGA
+185;Renata Paredes;41;Ciencia ficción|Aventura;false;CORTA
+186;Álvaro Flores;65;Romance|Drama|Documental;false;LARGA
+187;Joaquín Castillo;18;Crimen|Terror|Suspenso;true;LARGA
+188;Ximena Campos;34;Comedia|Romance|Animación;false;MEDIA
+189;Camila Rivas;54;Documental|Drama|Comedia;true;LARGA
+190;Álvaro Salazar;65;Aventura|Fantasía|Animación;false;CORTA
+191;Mateo Navarro;55;Acción|Crimen|Suspenso;true;MEDIA
+192;Paula Mendoza;38;Terror|Fantasía;true;MEDIA
+193;Martina Navarro;70;Ciencia ficción|Acción|Aventura;false;MEDIA
+194;Andrés Quispe;39;Drama|Romance|Crimen;false;MEDIA
+195;Inés Herrera;63;Crimen|Suspenso|Terror;true;LARGA
+196;Iván Mendoza;39;Romance|Comedia|Acción;true;CORTA
+197;Tomás Molina;64;Drama|Documental|Terror;false;LARGA
+198;Gabriel Campos;16;Fantasía|Aventura;true;CORTA
+199;Inés Campos;47;Acción|Suspenso|Crimen;false;MEDIA
+200;Ximena Rojas;32;Terror|Fantasía;false;MEDIA

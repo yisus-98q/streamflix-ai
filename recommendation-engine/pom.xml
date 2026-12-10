@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.streamflix</groupId>
+    <artifactId>streamflix-ai</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>recommendation-engine</artifactId>
+  <name>StreamFlix AI - Motor de recomendacion</name>
+
+  <dependencies>
+    <!-- Smile 2.6.0 (Apache 2.0): solo para comparar nuestro arbol CART con una libreria estandar.
+         Las versiones 3.x+ cambiaron a licencia GPL/comercial. -->
+    <dependency>
+      <groupId>com.github.haifengl</groupId>
+      <artifactId>smile-core</artifactId>
+      <version>2.6.0</version>
+      <exclusions>
+        <exclusion><groupId>com.github.haifengl</groupId><artifactId>smile-io</artifactId></exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>com.streamflix.engine.EngineCli</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,16 @@
+# Levanta PostgreSQL para StreamFlix AI:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: streamflix-postgres
+    environment:
+      POSTGRES_DB: streamflix
+      POSTGRES_USER: streamflix
+      POSTGRES_PASSWORD: streamflix_demo   # solo para desarrollo local
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - streamflix-data:/var/lib/postgresql/data
+volumes:
+  streamflix-data:
