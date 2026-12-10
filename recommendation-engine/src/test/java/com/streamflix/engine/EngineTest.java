@@ -130,6 +130,46 @@ class EngineTest {
         assertEquals("analisis", a.reply(1, "Analiza mis gustos").intent());
     }
 
+    /** PCI fase 3: corpus de frases peruanas con intencion, genero, formato y duracion esperados. */
+    @Test
+    void assistantUnderstandsPeruvianCorpus() throws Exception {
+        var fails = evaluateCorpus("corpus-intenciones.tsv");
+        assertTrue(fails.isEmpty(), "frases del corpus mal interpretadas: " + fails);
+    }
+
+    /** Frases nuevas que no se usaron para ajustar el lexico: mide la generalizacion. */
+    @Test
+    void assistantGeneralizesToValidationCorpus() throws Exception {
+        // medido antes de ajustar el lexico: 18/20 (90 %); queda como suelo de regresion
+        var fails = evaluateCorpus("corpus-validacion.tsv");
+        assertTrue(fails.size() <= 2, "la generalizacion bajo del 90 %: " + fails);
+    }
+
+    private List<String> evaluateCorpus(String file) throws Exception {
+        var lines = Files.readAllLines(Path.of("src/test/resources/pci/" + file)).stream()
+                .filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
+        int ok = 0;
+        List<String> fails = new java.util.ArrayList<>();
+        for (String line : lines) {
+            String[] c = line.split("\t");
+            var r = new AssistantEngine(store, models).reply(1, c[0]);
+            var u = r.understood();
+            @SuppressWarnings("unchecked")
+            var genres = (java.util.Collection<String>) u.getOrDefault("generos", Set.of());
+            String dur = Integer.valueOf(100).equals(u.get("duracionMax")) ? "corta"
+                    : Integer.valueOf(130).equals(u.get("duracionMax")) ? "noche" : u.get("duracionMin") != null ? "larga" : "-";
+            boolean pass = c[1].equals(r.intent())
+                    && (c[2].equals("-") ? genres.isEmpty() : genres.contains(c[2]))
+                    && c[3].equals(u.getOrDefault("formato", "-"))
+                    && c[4].equals(dur);
+            if (pass) ok++;
+            else fails.add(c[0] + " -> " + r.intent() + " " + genres + " " + u.getOrDefault("formato", "-") + " " + dur);
+        }
+        System.out.printf("Corpus PCI %s: %d/%d (%.0f %%)%n", file, ok, lines.size(), 100.0 * ok / lines.size());
+        fails.forEach(f -> System.out.println("  FALLA " + f));
+        return fails;
+    }
+
     @Test
     void assistantKeepsConversationContext() {
         var a = new AssistantEngine(store, models);

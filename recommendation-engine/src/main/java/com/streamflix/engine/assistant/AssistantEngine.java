@@ -88,18 +88,27 @@ public class AssistantEngine {
 
     public Reply reply(int userId, String text) {
         User user = store.user(userId);
-        String q = normalize(text == null ? "" : text);
         Map<String, Object> understood = new LinkedHashMap<>();
         if (user == null) return new Reply("error", "No encuentro ese perfil de usuario de prueba.", List.of(), Map.of(), understood);
+        // PCI fase 3: jerga, abreviaturas y muletillas -> forma que entiende el motor
+        PeruvianLanguage.Result lang = PeruvianLanguage.analyze(normalize(text == null ? "" : text));
+        String q = lang.canonical();
+        if (!lang.mapped().isEmpty()) understood.put("expresiones", lang.mapped());
+        boolean slang = lang.slang();
+        int words = q.isBlank() ? 0 : q.split(" ").length;
 
-        if (q.isBlank() || q.matches("(hola|buenas|hey|buenos dias|buenas noches|buenas tardes|que tal|hola que tal)\\W*")) {
-            return new Reply("saludo", "¡Hola! ¿Qué tal? Soy StreamFlix AI. Pídeme algo como "
+        if (words <= 6 && q.matches(".*\\b(como estas|como andas|como va|como te va|todo bien|que tal todo|que tal estas)\\b.*"))
+            return new Reply("charla", "¡Todo bien, gracias por preguntar! Aquí listo para buscarte algo bueno. ¿Qué se te antoja ver hoy?",
+                    List.of(), Map.of(), understood);
+        if (q.isBlank() || q.matches("(hola|buenas|hey|habla|que fue|que hay|que tal|buenos dias|buenas noches|buenas tardes)( (que tal|que fue|buenas))?")) {
+            return new Reply("saludo", (slang ? "¡Habla! ¿Qué tal? " : "¡Hola! ¿Qué tal? ") + "Soy StreamFlix AI. Pídeme algo como "
                     + "\"una película de suspenso para esta noche\" o \"algo parecido a Interstellar\", y luego lo afinamos: "
                     + "\"otra\", \"más corta\" o \"mejor de terror\".", List.of(), Map.of(), understood);
         }
-        if (q.matches("(muchas )?(gracias|grax|mil gracias|gracias causa|ok gracias|listo gracias)\\W*.*") && q.split(" ").length <= 5)
-            return new Reply("agradecimiento", "¡De nada! Cuando quieras te busco otra.", List.of(), Map.of(), understood);
-        if (q.matches("(chau|chao|adios|nos vemos|hasta luego|bye)\\W*.*") && q.split(" ").length <= 5)
+        if (words <= 6 && q.matches("((ya|listo|ok|oka|chevere|bacan|paja|de una|perfecto|genial) )*(muchas |mil )?(gracias|grax)\\b.*"))
+            return new Reply("agradecimiento", slang ? "¡De nada! Cuando quieras te busco otra, ya sabes." : "¡De nada! Cuando quieras te busco otra.",
+                    List.of(), Map.of(), understood);
+        if (words <= 6 && q.matches("((ya|listo|ok|bueno|bueno ya) )?(chau|chao|adios|nos vemos|hasta luego|bye|me voy)\\b.*"))
             return new Reply("despedida", "¡Chau! Que disfrutes la función.", List.of(), Map.of(), understood);
         if (q.matches(".*\\b(ayuda|que puedes hacer|como funcionas|que sabes hacer)\\b.*"))
             return new Reply("ayuda", "Te recomiendo películas y series del catálogo según tus gustos. Puedes pedirme un género, "
@@ -239,6 +248,7 @@ public class AssistantEngine {
 
         StringBuilder msg = new StringBuilder();
         if (followUp) msg.append("Listo, sin repetir lo anterior. ");
+        else if (slang) msg.append("¡Ya, de una! "); // adapta el tono sin exagerar la jerga
         if (refTitle == null && refName != null && refFeatures == null)
             msg.append("No tengo \"").append(refName).append("\" en el catálogo de prueba ni sus rasgos; uso tus gustos. ");
         else if (refTitle == null && refFeatures != null)

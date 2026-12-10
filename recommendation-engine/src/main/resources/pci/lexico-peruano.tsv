@@ -1,0 +1,75 @@
+# Lexico peruano de StreamFlix AI (PCI fase 3).
+# Cada expresion (ya normalizada: minusculas, sin tildes ni signos) se sustituye por una forma que el motor entiende.
+# expresion	forma canonica	jerga(si|no): si marca que el usuario habla en jerga y la respuesta adapta el tono
+# --- emociones y generos
+llorar a moco tendido	drama	no
+chillar	drama	si
+para chillar	drama	si
+que me haga chillar	drama	si
+cagarme de risa	comedia	si
+matarme de risa	comedia	si
+morirme de risa	comedia	no
+botarme de risa	comedia	si
+jerma	romance	si
+con mi flaca	romance	si
+con mi flaco	romance	si
+mi enamorada	romance	no
+mi enamorado	romance	no
+con mi pareja	romance	no
+chibolos	infantil	si
+chibolo	infantil	si
+chiquitos	infantil	no
+mis hijos	infantil	no
+los peques	infantil	no
+pelos de punta	terror	no
+que me haga saltar	terror	no
+balazos	accion	no
+balacera	accion	no
+mechadera	accion	si
+mechas	accion	si
+tombos	crimen	si
+tombo	crimen	si
+choros	crimen	si
+choro	crimen	si
+rateros	crimen	no
+narcos	crimen	no
+narco	crimen	no
+ajuste de cuentas	crimen	no
+policias	crimen	no
+policia	crimen	no
+ladrones	crimen	no
+ladron	crimen	no
+palteado	suspenso	si
+palteada	suspenso	si
+que me deje pensando	suspenso	no
+marcianos	ciencia ficcion	no
+extraterrestres	ciencia ficcion	no
+naves espaciales	ciencia ficcion	no
+naves	ciencia ficcion	no
+robots	ciencia ficcion	no
+brujos	fantasia	no
+brujas	fantasia	no
+hechiceros	fantasia	no
+hechizos	fantasia	no
+# --- duracion y epoca
+cortita	corta	si
+cortito	corta	si
+cortitas	corta	si
+largaza	larga	si
+largazo	larga	si
+nuevecita	reciente	si
+nuevita	reciente	si
+recien salida	reciente	no
+lo ultimo	reciente	no
+# --- conversacion
+ya la chequee	ya la vi	si
+nos vidrios	nos vemos	si
+cuidate	nos vemos	no
+# --- valoraciones (solo marcan el tono)
+chevere	chevere	si
+bacan	bacan	si
+paja	paja	si
+bravazo	bravazo	si
+bravaza	bravaza	si
+mostro	mostro	si
+de una	de una	si

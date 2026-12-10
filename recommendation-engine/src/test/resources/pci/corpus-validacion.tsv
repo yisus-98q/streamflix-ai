@@ -1,0 +1,22 @@
+# Corpus de VALIDACION (PCI fase 3): frases nuevas escritas despues de ajustar el lexico, para medir sin sobreajuste.
+# Mismo formato que corpus-intenciones.tsv. No se usa para ajustar el lexico.
+buenas tardes causa	saludo	-	-	-
+qué hay oe	saludo	-	-	-
+cómo andas pe	charla	-	-	-
+mil gracias broder	agradecimiento	-	-	-
+listo, chau	despedida	-	-	-
+quiero una serie pa chillar con mi jerma	recomendacion	Drama	SERIE	-
+algo pa matarme de risa esta noche	recomendacion	Comedia	-	noche
+una peli de choros cortita	recomendacion	Crimen	PELICULA	corta
+pasa una de terror bravaza	recomendacion	Terror	-	-
+algo de extraterrestres pa los chiquitos	recomendacion	Animación	-	-
+una de mechas pa hoy	recomendacion	Acción	-	noche
+dame una serie de brujas	recomendacion	Fantasía	SERIE	-
+algo nuevito de suspenso	recomendacion	Suspenso	-	-
+una peli que me deje palteada	recomendacion	Suspenso	PELICULA	-
+recomiéndame algo pa ver con mi flaco	recomendacion	Romance	-	-
+una serie de policías y ladrones	recomendacion	Crimen	SERIE	-
+quiero reírme un toque	recomendacion	Comedia	-	-
+algo que me haga llorar	recomendacion	Drama	-	-
+una de aventuras largaza	recomendacion	Aventura	-	larga
+una película de miedo para ver sola	recomendacion	Terror	PELICULA	-
