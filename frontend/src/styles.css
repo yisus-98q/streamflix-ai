@@ -564,3 +564,9 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 10px; font-
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .link-btn.danger { color: var(--tag-lo-text); font-weight: 600; }
 .link-btn:disabled { opacity: 0.5; cursor: default; }
+.prompt-list { display: flex; flex-direction: column; gap: 8px; }
+.prompt-box summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
+.prompt-box summary::-webkit-details-marker { display: none; }
+.prompt-box summary::before { content: '▸'; color: var(--accent2); margin-right: 6px; }
+.prompt-box[open] summary::before { content: '▾'; }
+.prompt-box summary b { flex: 1; }

@@ -156,6 +156,47 @@ class AdminApiTest {
     }
 
     @Test
+    void googleFlowStructureKindsEpisodeFoldersAndPrompts() throws Exception {
+        String admin = admin();
+        int id = createTitle(admin, "Pelicula Flow Prueba");
+        Path dir = Path.of("target/test-media/PELICULAS/PELICULA_" + String.format("%03d", id));
+        for (String sub : new String[]{"banner", "personajes", "escenarios"}) assertThat(dir.resolve(sub)).isDirectory();
+
+        String ep = mvc.perform(post("/api/admin/titles/" + id + "/episodes").header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Piloto\"}")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        int epId = JsonPath.read(ep, "$.id");
+        Path cap = dir.resolve("capitulos/CAPITULO_01");
+        assertThat(cap.resolve("imagenes")).isDirectory();
+        assertThat(cap.resolve("video")).isDirectory();
+        assertThat(Files.readString(cap.resolve("metadata.json"))).contains("\"numero\" : 1").contains("Piloto");
+
+        String base = "/api/admin/titles/" + id + "/media";
+        mvc.perform(multipart(base).file(new MockMultipartFile("file", "heroe.png", "image/png", PNG)).param("kind", "PERSONAJE")
+                .header("Authorization", admin)).andExpect(status().isOk()).andExpect(jsonPath("$.path").value(org.hamcrest.Matchers.containsString("/personajes/")));
+        mvc.perform(multipart(base).file(new MockMultipartFile("file", "heroe.png", "image/png", PNG)).param("kind", "PERSONAJE")
+                .param("episodeId", String.valueOf(epId)).header("Authorization", admin)).andExpect(status().isBadRequest());
+        mvc.perform(multipart(base).file(new MockMultipartFile("file", "banner.mp4", "video/mp4", MP4)).param("kind", "BANNER")
+                .header("Authorization", admin)).andExpect(status().isBadRequest());
+        mvc.perform(multipart(base).file(new MockMultipartFile("file", "c1.mp4", "video/mp4", MP4)).param("kind", "VIDEO")
+                .param("episodeId", String.valueOf(epId)).header("Authorization", admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.path").value(org.hamcrest.Matchers.containsString("CAPITULO_01/video/")));
+        Files.write(cap.resolve("imagenes/fotograma.png"), PNG);
+        Files.write(cap.resolve("video/no-es-video.png"), PNG); // un archivo en video/ que no es video se rechaza
+        mvc.perform(post("/api/admin/titles/" + id + "/scan").header("Authorization", admin))
+                .andExpect(jsonPath("$.registered").value(1)).andExpect(jsonPath("$.rejected.length()").value(1));
+
+        // ficha: vestuario y paleta entran en todos los prompts; lo que falta se senala en lugar de inventarse
+        mvc.perform(put("/api/admin/titles/" + id + "/production").header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"wardrobe\":\"abrigos de lana gastados\",\"palette\":\"ocres y ambar\",\"done\":[\"PERSONAJES_ESCENARIOS\"]}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sheet.palette").value("ocres y ambar"))
+                .andExpect(jsonPath("$.prompts.video").value(org.hamcrest.Matchers.containsString("ocres y ambar")))
+                .andExpect(jsonPath("$.prompts.personajes").value(org.hamcrest.Matchers.containsString("abrigos de lana gastados")))
+                .andExpect(jsonPath("$.prompts.fotogramas").value(org.hamcrest.Matchers.containsString("Continuidad")))
+                .andExpect(jsonPath("$.prompts.escenarios").value(org.hamcrest.Matchers.containsString("(completa «Escenarios» en la ficha)")));
+    }
+
+    @Test
     void retireMovesFileToTrashAndOnlyAdminCan() throws Exception {
         String admin = admin();
         int id = createTitle(admin, "Pelicula Papelera Prueba");
@@ -205,7 +246,8 @@ class AdminApiTest {
         int id = createTitle(admin, "Ficha Produccion Prueba");
         String base = "/api/admin/titles/" + id + "/production";
         mvc.perform(get(base).header("Authorization", admin)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.checklist.length()").value(8)).andExpect(jsonPath("$.checklist[0].done").value(false));
+                .andExpect(jsonPath("$.checklist.length()").value(9)) // 9 pasos desde F6 (personajes y escenarios)
+                .andExpect(jsonPath("$.checklist[0].done").value(false));
 
         mvc.perform(put(base).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON).content("""
                         {"context":"Año 2190, la Tierra es inhabitable","characters":"Capitana Ruiz; androide Tomo",

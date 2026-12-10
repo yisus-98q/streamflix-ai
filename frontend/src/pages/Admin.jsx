@@ -6,7 +6,9 @@ import Insights from './Insights.jsx'
 // Panel de administracion. La interfaz solo se muestra al ADMIN, pero la proteccion real esta en el backend (/api/admin).
 const EMPTY = { title: '', type: 'PELICULA', genres: [], subgenre: '', year: new Date().getFullYear(), durationMin: 100, episodes: 1,
   director: '', actors: '', rating: '', description: '', keywords: '' }
-const KIND_LABEL = { PORTADA: 'Portada', IMAGEN: 'Imagen', VIDEO: 'Vídeo' }
+const KIND_LABEL = { PORTADA: 'Portada', BANNER: 'Banner', PERSONAJE: 'Personaje', ESCENARIO: 'Escenario', IMAGEN: 'Imagen', VIDEO: 'Vídeo' }
+const EPISODE_KINDS = ['IMAGEN', 'VIDEO'] // en un capitulo solo se guardan imagenes y videos
+const PROMPT_LABEL = { portada: 'Portada', banner: 'Banner', personajes: 'Personajes', escenarios: 'Escenarios', fotogramas: 'Fotogramas', video: 'Vídeo' }
 const mb = (b) => `${(b / 1048576).toFixed(1)} MB`
 
 export default function Admin() {
@@ -165,13 +167,13 @@ function MediaPanel({ id }) {
         <input placeholder="Nombre del nuevo capítulo" value={epName} onChange={(e) => setEpName(e.target.value)} maxLength={200} required aria-label="Nombre del capítulo" />
         <button className="btn" disabled={busy}>+ Capítulo</button>
       </form>
-      {d.episodes.length > 0 && <ol className="episode-list">{d.episodes.map((e) => <li key={e.id}><b>{String(e.number).padStart(2, '0')}</b> {e.name} <code className="tiny">capitulos/CAPITULO_{String(e.number).padStart(2, '0')}</code></li>)}</ol>}
+      {d.episodes.length > 0 && <ol className="episode-list">{d.episodes.map((e) => <li key={e.id}><b>{String(e.number).padStart(2, '0')}</b> {e.name} <code className="tiny">capitulos/CAPITULO_{String(e.number).padStart(2, '0')}/ (imagenes, video, metadata.json)</code></li>)}</ol>}
 
       <form className="inline-form" onSubmit={doUpload}>
-        <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Tipo de recurso">
+        <select value={kind} onChange={(e) => { setKind(e.target.value); if (!EPISODE_KINDS.includes(e.target.value)) setEpisodeId('') }} aria-label="Tipo de recurso">
           {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
-        <select value={episodeId} onChange={(e) => setEpisodeId(e.target.value)} aria-label="Capítulo" disabled={kind === 'PORTADA'}>
+        <select value={episodeId} onChange={(e) => setEpisodeId(e.target.value)} aria-label="Capítulo" disabled={!EPISODE_KINDS.includes(kind)}>
           <option value="">Del título</option>{d.episodes.map((e) => <option key={e.id} value={e.id}>Capítulo {e.number}</option>)}
         </select>
         <input type="file" accept={kind === 'VIDEO' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'} onChange={(e) => setFile(e.target.files[0])} required aria-label="Archivo" />
@@ -212,16 +214,17 @@ function MediaPanel({ id }) {
   )
 }
 
-// Ficha de produccion con IA: contexto creativo, checklist y prompt de portada generado con plantilla (sin llamar a una IA)
+// Ficha de produccion: contexto creativo, checklist y prompts para Google Flow armados con plantillas (sin llamar a una IA)
 function ProductionPanel({ id }) {
   const { notify } = useContext(AppContext)
   const [d, setD] = useState(null)
-  const [f, setF] = useState({ context: '', characters: '', settings: '', visualStyle: '' })
+  const [f, setF] = useState({ context: '', characters: '', settings: '', visualStyle: '', wardrobe: '', palette: '' })
   const [done, setDone] = useState([])
   const [error, setError] = useState(null)
   const apply = (r) => {
     setD(r)
-    setF({ context: r.sheet.context || '', characters: r.sheet.characters || '', settings: r.sheet.settings || '', visualStyle: r.sheet.visualStyle || '' })
+    setF({ context: r.sheet.context || '', characters: r.sheet.characters || '', settings: r.sheet.settings || '', visualStyle: r.sheet.visualStyle || '',
+      wardrobe: r.sheet.wardrobe || '', palette: r.sheet.palette || '' })
     setDone(r.checklist.filter((c) => c.done).map((c) => c.key))
   }
   useEffect(() => { api.production(id).then(apply).catch((e) => setError(e.message)) }, [id])
@@ -230,17 +233,19 @@ function ProductionPanel({ id }) {
     setError(null)
     try { apply(await api.saveProduction(id, { ...f, done })); notify('Ficha de producción guardada') } catch (x) { setError(x.message) }
   }
-  const copy = async () => { await navigator.clipboard.writeText(d.coverPrompt); notify('Prompt copiado. Pégalo en ChatGPT.') }
+  const copy = async (k) => { await navigator.clipboard.writeText(d.prompts[k]); notify(`Prompt de ${PROMPT_LABEL[k].toLowerCase()} copiado`) }
   if (!d) return error ? <p className="login-error">{error}</p> : <div className="loader" />
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const resources = Object.entries(d.resources).map(([k, n]) => `${n} ${KIND_LABEL[k] || k}`).join(' · ') || 'ninguno todavía'
   return (
     <form className="glass admin-form" onSubmit={save}>
-      <h2>Ficha de producción con IA</h2>
+      <h2>Ficha de producción (Google Flow)</h2>
       <div className="form-grid">
         <label className="wide">Contexto<textarea rows="2" value={f.context} onChange={set('context')} maxLength={2000} /></label>
         <label>Personajes<textarea rows="3" value={f.characters} onChange={set('characters')} maxLength={2000} /></label>
         <label>Escenarios<textarea rows="3" value={f.settings} onChange={set('settings')} maxLength={2000} /></label>
+        <label>Vestuario<textarea rows="2" value={f.wardrobe} onChange={set('wardrobe')} maxLength={2000} /></label>
+        <label>Paleta visual<textarea rows="2" value={f.palette} onChange={set('palette')} maxLength={1000} placeholder="p. ej. ocres, ámbar, sombras frías" /></label>
         <label className="wide">Estilo visual<input value={f.visualStyle} onChange={set('visualStyle')} maxLength={1000} /></label>
       </div>
       <fieldset>
@@ -255,10 +260,15 @@ function ProductionPanel({ id }) {
         </ul>
       </fieldset>
       <p className="tiny muted">Recursos asociados a este título: {resources}. Súbelos o escanea la carpeta en el panel de multimedia.</p>
-      <div className="prompt-box">
-        <div className="inline-form"><b>Prompt de portada</b><button type="button" className="btn ghost" onClick={copy}>Copiar</button></div>
-        <p className="tiny">{d.coverPrompt}</p>
-        <p className="tiny muted">Se arma con los datos guardados: guarda la ficha para actualizarlo.</p>
+      <div className="prompt-list">
+        {Object.entries(d.prompts).map(([k, text]) => (
+          <details key={k} className="prompt-box" open={k === 'portada'}>
+            <summary><b>Prompt de {PROMPT_LABEL[k].toLowerCase()}</b>
+              <button type="button" className="btn ghost" onClick={(e) => { e.preventDefault(); copy(k) }}>Copiar</button></summary>
+            <p className="tiny">{text}</p>
+          </details>
+        ))}
+        <p className="tiny muted">Todos comparten la misma biblia visual (estilo, paleta, vestuario y continuidad). Se arman con los datos guardados: guarda la ficha para actualizarlos.</p>
       </div>
       {error && <p className="login-error" role="alert">{error}</p>}
       <button className="btn primary">Guardar ficha</button>

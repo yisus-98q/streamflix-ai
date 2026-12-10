@@ -31,7 +31,18 @@ import java.util.stream.Stream;
  */
 @Component
 public class MediaLibrary {
-    public static final List<String> KINDS = List.of("PORTADA", "IMAGEN", "VIDEO");
+    /** Tipo de recurso -> carpeta del titulo. Todos son imagenes salvo VIDEO. */
+    public static final Map<String, String> FOLDERS = new LinkedHashMap<>();
+    static {
+        FOLDERS.put("PORTADA", "portada");
+        FOLDERS.put("BANNER", "banner");
+        FOLDERS.put("PERSONAJE", "personajes");
+        FOLDERS.put("ESCENARIO", "escenarios");
+        FOLDERS.put("IMAGEN", "imagenes");
+        FOLDERS.put("VIDEO", "videos");
+    }
+    public static final List<String> KINDS = List.copyOf(FOLDERS.keySet());
+    private static final String KINDS_TEXT = String.join(", ", KINDS);
     private static final long URL_TTL_SECONDS = 6 * 3600;
 
     /** Tipo detectado: extension(es) admitida(s), content-type y si es video. */
@@ -67,7 +78,9 @@ public class MediaLibrary {
     public void syncFolder(Title t) {
         Path dir = titleDir(t.id());
         try {
-            for (String sub : List.of("portada", "imagenes", "videos", "capitulos")) Files.createDirectories(dir.resolve(sub));
+            for (String sub : FOLDERS.values()) Files.createDirectories(dir.resolve(sub));
+            Files.createDirectories(dir.resolve("capitulos"));
+            for (var e : episodes(t.id())) writeEpisodeFolder(t, ((Number) e.get("number")).intValue(), (String) e.get("name"));
             Map<String, Object> info = new LinkedHashMap<>();
             info.put("id", t.id());
             info.put("nombre", t.title());
@@ -84,12 +97,31 @@ public class MediaLibrary {
             info.put("valoracion", t.rating());
             info.put("capitulos", episodes(t.id()));
             info.put("actualizado", LocalDateTime.now().withNano(0).toString());
-            Path tmp = dir.resolve("informacion.json.tmp");
-            json.writeValue(tmp.toFile(), info);
-            Files.move(tmp, dir.resolve("informacion.json"), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            writeJson(dir.resolve("informacion.json"), info);
         } catch (IOException e) {
             throw new IllegalStateException("No se pudo preparar la carpeta del título " + t.id(), e);
         }
+    }
+
+    /** Escritura atomica: nunca queda un JSON a medias si el proceso se interrumpe. */
+    private void writeJson(Path target, Object value) throws IOException {
+        Path tmp = target.resolveSibling(target.getFileName() + ".tmp");
+        json.writeValue(tmp.toFile(), value);
+        Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+    }
+
+    /** CAPITULO_NN/ con imagenes/, video/ y metadata.json. */
+    private void writeEpisodeFolder(Title t, int number, String name) throws IOException {
+        Path ep = titleDir(t.id()).resolve("capitulos").resolve(episodeFolder(number));
+        Files.createDirectories(ep.resolve("imagenes"));
+        Files.createDirectories(ep.resolve("video"));
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("peliculaId", t.id());
+        meta.put("pelicula", t.title());
+        meta.put("numero", number);
+        meta.put("nombre", name);
+        meta.put("actualizado", LocalDateTime.now().withNano(0).toString());
+        writeJson(ep.resolve("metadata.json"), meta);
     }
 
     // ------------------------------------------------------------------ capitulos
@@ -106,12 +138,7 @@ public class MediaLibrary {
         if (number > 99) throw new IllegalArgumentException("Máximo 99 capítulos por título");
         jdbc.update("INSERT INTO episodes (title_id, number, name, created_at) VALUES (?,?,?,?)", t.id(), number, n,
                 Timestamp.valueOf(LocalDateTime.now()));
-        try {
-            Files.createDirectories(titleDir(t.id()).resolve("capitulos").resolve(episodeFolder(number)));
-        } catch (IOException e) {
-            throw new IllegalStateException("No se pudo crear la carpeta del capítulo", e);
-        }
-        syncFolder(t);
+        syncFolder(t); // crea CAPITULO_NN con sus subcarpetas y metadata.json
         return jdbc.queryForMap("SELECT id, number, name FROM episodes WHERE title_id=? AND number=?", t.id(), number);
     }
 
@@ -145,20 +172,23 @@ public class MediaLibrary {
     }
 
     private static void checkKind(String kind, FileType type) {
-        if (!KINDS.contains(kind)) throw new IllegalArgumentException("Tipo de recurso no válido: usa PORTADA, IMAGEN o VIDEO");
+        if (!KINDS.contains(kind)) throw new IllegalArgumentException("Tipo de recurso no válido: usa " + KINDS_TEXT);
         if (type.video() != kind.equals("VIDEO"))
             throw new IllegalArgumentException(kind.equals("VIDEO") ? "Un VIDEO debe ser mp4 o webm" : "Una " + kind + " debe ser jpg, png o webp");
     }
 
     private Path folderFor(int titleId, String kind, Integer episodeNumber) {
         Path dir = titleDir(titleId);
-        if (episodeNumber != null) return dir.resolve("capitulos").resolve(episodeFolder(episodeNumber));
-        return dir.resolve(switch (kind) { case "PORTADA" -> "portada"; case "IMAGEN" -> "imagenes"; default -> "videos"; });
+        if (episodeNumber != null) {
+            if (!kind.equals("IMAGEN") && !kind.equals("VIDEO")) throw new IllegalArgumentException("En un capítulo solo se guardan imágenes o vídeos");
+            return dir.resolve("capitulos").resolve(episodeFolder(episodeNumber)).resolve(kind.equals("VIDEO") ? "video" : "imagenes");
+        }
+        return dir.resolve(FOLDERS.get(kind));
     }
 
     /** Guarda un archivo subido tras validarlo. El nombre en disco lo genera el servidor (nunca el del cliente). */
     public Map<String, Object> store(Title t, String kind, Integer episodeId, String originalName, InputStream in) throws IOException {
-        if (!KINDS.contains(kind)) throw new IllegalArgumentException("Tipo de recurso no válido: usa PORTADA, IMAGEN o VIDEO");
+        if (!KINDS.contains(kind)) throw new IllegalArgumentException("Tipo de recurso no válido: usa " + KINDS_TEXT);
         Integer epNumber = episodeId == null ? null : episodeNumber(t.id(), episodeId);
         Path folder = folderFor(t.id(), kind, epNumber);
         Files.createDirectories(folder);
@@ -187,25 +217,28 @@ public class MediaLibrary {
         int registered = 0;
         List<Map<String, String>> rejected = new ArrayList<>();
         List<Path> files;
-        try (Stream<Path> s = Files.walk(dir, 3)) { // walk no sigue enlaces simbolicos
+        try (Stream<Path> s = Files.walk(dir, 4)) { // walk no sigue enlaces simbolicos
             files = s.filter(p -> Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)).sorted().toList();
         }
         for (Path p : files) {
             Path rel = dir.relativize(p);
             String relRoot = rel(p);
-            if (rel.toString().equals("informacion.json") || p.getFileName().toString().startsWith(".") || known.contains(relRoot)) continue;
+            String fileName = p.getFileName().toString();
+            if (fileName.equals("informacion.json") || fileName.equals("metadata.json") || fileName.startsWith(".") || known.contains(relRoot)) continue;
             FileType type = detect(head(p), p.getFileName().toString());
             String top = rel.getName(0).toString();
             String kind;
             Integer episodeId = null;
             if (type == null) { rejected.add(Map.of("file", rel.toString(), "reason", "tipo no admitido o contenido no coincide con la extensión")); continue; }
-            if (rel.getNameCount() == 2 && top.equals("portada")) kind = "PORTADA";
-            else if (rel.getNameCount() == 2 && top.equals("imagenes")) kind = "IMAGEN";
-            else if (rel.getNameCount() == 2 && top.equals("videos")) kind = "VIDEO";
-            else if (rel.getNameCount() == 3 && top.equals("capitulos") && rel.getName(1).toString().matches("CAPITULO_\\d{2}")) {
+            String byFolder = FOLDERS.entrySet().stream().filter(e -> e.getValue().equals(top)).map(Map.Entry::getKey).findFirst().orElse(null);
+            boolean inEpisode = top.equals("capitulos") && rel.getNameCount() >= 3 && rel.getName(1).toString().matches("CAPITULO_\\d{2}");
+            String epSub = inEpisode && rel.getNameCount() == 4 ? rel.getName(2).toString() : null;
+            if (rel.getNameCount() == 2 && byFolder != null) kind = byFolder;
+            else if (inEpisode && (rel.getNameCount() == 3 || "imagenes".equals(epSub) || "video".equals(epSub))) {
                 episodeId = episodeIds.get(Integer.parseInt(rel.getName(1).toString().substring(9)));
                 if (episodeId == null) { rejected.add(Map.of("file", rel.toString(), "reason", "capítulo no registrado")); continue; }
-                kind = type.video() ? "VIDEO" : "IMAGEN";
+                // CAPITULO_NN/imagenes solo admite imagenes y CAPITULO_NN/video solo videos; directamente en CAPITULO_NN, segun el archivo
+                kind = epSub == null ? (type.video() ? "VIDEO" : "IMAGEN") : epSub.equals("video") ? "VIDEO" : "IMAGEN";
             } else { rejected.add(Map.of("file", rel.toString(), "reason", "carpeta no reconocida")); continue; }
             try {
                 checkKind(kind, type);

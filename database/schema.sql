@@ -100,3 +100,6 @@ CREATE TABLE IF NOT EXISTS production_sheets (
     done         VARCHAR(400) NOT NULL,                -- claves del checklist completadas, separadas por '|'
     updated_at   TIMESTAMP NOT NULL
 );
+-- Ampliacion para Google Flow (idempotente: no toca filas ni columnas existentes)
+ALTER TABLE production_sheets ADD COLUMN IF NOT EXISTS wardrobe VARCHAR(2000);  -- vestuario
+ALTER TABLE production_sheets ADD COLUMN IF NOT EXISTS palette  VARCHAR(1000);  -- paleta visual

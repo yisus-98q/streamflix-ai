@@ -44,8 +44,10 @@ export default function TitleModal({ id, onClose }) {
 
   const c = data?.card, t = c?.title
   const media = data?.media || []
+  const banner = media.find((m) => m.kind === 'BANNER')
   const cover = media.find((m) => m.kind === 'PORTADA')
-  const images = media.filter((m) => m.kind === 'IMAGEN')
+  const images = media.filter((m) => m.kind === 'IMAGEN' && !m.episodeId)
+  const galleries = [['Personajes', media.filter((m) => m.kind === 'PERSONAJE')], ['Escenarios', media.filter((m) => m.kind === 'ESCENARIO')], ['Imágenes', images]]
   const episodes = data?.episodes || []
   return (
     <div className="modal-bg" onClick={onClose}>
@@ -54,7 +56,7 @@ export default function TitleModal({ id, onClose }) {
         {!t ? <div className="loader" /> : (
           <>
             <div className="modal-hero">
-              {cover ? <img className="hero-cover" src={cover.url} alt={`Portada de ${t.title}`} /> : <Poster title={t} wide />}
+              {banner || cover ? <img className="hero-cover" src={(banner || cover).url} alt={`${banner ? 'Banner' : 'Portada'} de ${t.title}`} /> : <Poster title={t} wide />}
               <div className="modal-hero-text">
                 <span className="chip">{t.type === 'SERIE' ? 'Serie' : 'Película'} ficticia</span>
                 <h1>{t.title}</h1>
@@ -100,12 +102,12 @@ export default function TitleModal({ id, onClose }) {
                 </ol>
               </div>
             )}
-            {images.length > 0 && (
-              <div className="modal-similar">
-                <h3>Imágenes</h3>
-                <div className="row-track">{images.map((m) => <img key={m.id} className="media-thumb" src={m.url} alt={`Imagen de ${t.title}`} loading="lazy" />)}</div>
+            {galleries.map(([label, list]) => list.length > 0 && (
+              <div key={label} className="modal-similar">
+                <h3>{label}</h3>
+                <div className="row-track">{list.map((m) => <img key={m.id} className="media-thumb" src={m.url} alt={`${label}: ${t.title}`} loading="lazy" decoding="async" />)}</div>
               </div>
-            )}
+            ))}
             {data.similar.length > 0 && (
               <div className="modal-similar">
                 <h3>Títulos parecidos</h3>
