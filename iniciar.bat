@@ -8,6 +8,8 @@ if not exist backend\target\backend-1.0.0.jar (
   echo Compilando backend y motor de recomendacion...
   call mvnw.cmd -B -q install -DskipTests || goto :error
 )
+REM PostgreSQL propio del proyecto (puerto 5434) si se creo con "database\postgres-local.cmd init"; si no, el backend usa H2
+if exist .pgdata\PG_VERSION call database\postgres-local.cmd start
 if not exist frontend\node_modules (
   echo Instalando dependencias del frontend...
   pushd frontend && call npm install --no-audit --no-fund && popd

@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: streamflix
       POSTGRES_PASSWORD: streamflix_demo   # solo para desarrollo local
     ports:
-      - "5432:5432"
+      - "5434:5432"   # 5434: el 5432 suele estar ocupado por un PostgreSQL instalado en Windows
     volumes:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - streamflix-data:/var/lib/postgresql/data

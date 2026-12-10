@@ -21,11 +21,33 @@ y un asistente conversacional con esfera animada (StreamFlix AI DJ).
 
 ## Cómo ejecutarlo
 
-Requisitos: **JDK 21**, **Node.js 20+**. Docker es opcional (para PostgreSQL).
+Requisitos: **JDK 21**, **Node.js 20+** y, para guardar los datos, **PostgreSQL** (instalado o con Docker).
+
+### Base de datos
+
+El backend se conecta a `localhost:5434/streamflix`. Usa el **puerto 5434** porque el 5432 suele estar ocupado
+por un PostgreSQL instalado en Windows con otras credenciales. Hay dos formas de tenerla:
+
+```bat
+:: A) PostgreSQL propio del proyecto, con los programas de PostgreSQL ya instalados (no toca el servicio de Windows)
+database\postgres-local.cmd init      :: una sola vez: crea .pgdata, el usuario y la base "streamflix"
+database\postgres-local.cmd start     :: iniciar.bat lo hace solo si existe .pgdata
+database\postgres-local.cmd stop
+
+:: B) Docker
+docker compose up -d
+```
+
+Al arrancar, el backend crea las tablas que falten (`database/schema.sql`) y siembra el dataset ficticio si la base está vacía.
+En el log aparece `Base de datos: PostgreSQL 18.x`.
+
+**Respaldo H2:** si PostgreSQL no responde o rechaza las credenciales, el backend arranca igualmente con **H2 en
+memoria** y lo indica en el log (`Usando H2 en memoria`) y en Evidencias. Todo lo creado se pierde al cerrarlo.
+Para volver a PostgreSQL basta con arrancarlo (opción A o B) y reiniciar el backend. Para usar otra base:
+`STREAMFLIX_DB_URL`, `STREAMFLIX_DB_USER` y `STREAMFLIX_DB_PASSWORD`.
 
 ```bash
-# 1. (opcional) PostgreSQL. Si no está levantado, el backend usa H2 en memoria automáticamente.
-docker compose up -d
+# 1. Base de datos (ver arriba). Sin ella, el backend usa H2 en memoria automáticamente.
 
 # 2. Backend + motor (compila, ejecuta las pruebas y arranca en :8080)
 ./mvnw install                     # Windows: mvnw.cmd install
