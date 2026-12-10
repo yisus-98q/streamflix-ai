@@ -435,6 +435,14 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 10px; font-
 .login-leave .login-wall, .login-leave .login-veil { transition: opacity 550ms var(--ease); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .wall-row { animation: none; } }
 @media (max-width: 600px) { .wall-poster { width: 110px; margin-right: 12px; } .login-wall { gap: 12px; } }
+/* móvil: la fila de controles (tema, voz, usuario, Salir) debe caber en ~360 px */
+@media (max-width: 480px) {
+  .nav-right { gap: 6px; flex: 1 1 100%; min-width: 0; }
+  .nav-right > * { flex-shrink: 0; }
+  .nav-right > .user-select { flex: 1 1 auto; min-width: 0; }
+  .user-select select { max-width: none; width: 100%; min-width: 0; }
+  .btn.logout { padding: 8px 10px; }
+}
 .login-card { position: relative; z-index: 1; animation: slide-in-left 700ms var(--ease) both; width: min(400px, 100%); padding: 32px; display: flex; flex-direction: column; gap: 14px; text-align: center; background: var(--surface-strong); }
 .login-sphere { display: grid; place-items: center; }
 .login-brand { justify-content: center; font-size: 1.6rem; margin: 0; }

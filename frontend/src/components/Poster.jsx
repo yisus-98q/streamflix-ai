@@ -2,19 +2,20 @@ import React, { useMemo } from 'react'
 
 // Posters generados por codigo (SVG): sin imagenes con derechos de autor y coherentes con el catalogo ficticio.
 // Cada genero tiene una paleta y un motivo visual; la semilla es el id del titulo.
+// Paletas calidas (cafe, ambar, melocoton, piedra) con un caracter distinto por genero.
 const PALETTES = {
-  'Ciencia ficción': ['#0b1a4a', '#3a2ba0', '#5ee7ff'],
-  'Acción': ['#2a0a0a', '#b3261e', '#ffb347'],
-  'Drama': ['#1a1426', '#5b4b8a', '#f4c095'],
-  'Comedia': ['#3b1d4a', '#ff7eb6', '#ffe66d'],
-  'Suspenso': ['#07141a', '#1f5560', '#c9f0ff'],
-  'Terror': ['#050507', '#3d0b14', '#d7263d'],
-  'Romance': ['#2b0f25', '#c2477a', '#ffd1dc'],
-  'Animación': ['#0e2a47', '#2bb6a8', '#ffd166'],
-  'Documental': ['#0d1f16', '#2f7a4f', '#e9f5db'],
-  'Fantasía': ['#170b33', '#7b2ff7', '#f9c74f'],
-  'Crimen': ['#0c0c10', '#3a3f58', '#f2c14e'],
-  'Aventura': ['#1f1208', '#c06014', '#ffe8a3'],
+  'Ciencia ficción': ['#14110d', '#5a5248', '#e8e2d6'],
+  'Acción': ['#2a0d05', '#a3401b', '#f5b06a'],
+  'Drama': ['#1e140c', '#62471f', '#f9dab2'],
+  'Comedia': ['#3a2208', '#d08a2e', '#ffe7a8'],
+  'Suspenso': ['#101210', '#4a4a3c', '#d2d2c4'],
+  'Terror': ['#0a0604', '#3b1408', '#a33a1c'],
+  'Romance': ['#2e1410', '#b0605a', '#f7d2c4'],
+  'Animación': ['#2b1a06', '#c4892a', '#fff0c2'],
+  'Documental': ['#151a0e', '#5f6a3a', '#e8e6cc'],
+  'Fantasía': ['#1c1008', '#8a5a2b', '#f3c97a'],
+  'Crimen': ['#0f0d0b', '#3d3630', '#c9a46a'],
+  'Aventura': ['#1f1208', '#a06d2b', '#f9dab2'],
 }
 
 // mulberry32: generador pseudoaleatorio con buena dispersion entre semillas consecutivas
@@ -74,7 +75,7 @@ export default function Poster({ title, wide = false }) {
   const motif = useMemo(() => <Motif genre={genre} r={rng(title.id)} c={c} gid={`${id}glow`} />, [title.id, genre, id])
   const vb = wide ? '0 40 200 140' : '0 0 200 300'
   return (
-    <svg className="poster" style={{ filter: `hue-rotate(${(rng(title.id + 999)() - 0.5) * 50}deg)` }} viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Póster de ${title.title}`}>
+    <svg className="poster" style={{ filter: `hue-rotate(${(rng(title.id + 999)() - 0.5) * 12}deg)` }} viewBox={vb} preserveAspectRatio="xMidYMid slice" role="img" aria-label={`Póster de ${title.title}`}>
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor={c[1]} /><stop offset="1" stopColor={c[0]} />
