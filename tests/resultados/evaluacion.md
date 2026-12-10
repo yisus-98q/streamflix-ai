@@ -95,3 +95,69 @@ Filas entrenamiento/prueba: 8246 / 2062 · Distribución de clases: {BAJO=1170, 
 - SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo > 6.95 Y Géneros vistos antes > 13.50 ENTONCES interés ALTO (99% de 237 casos)
 
 Tiempo total de evaluación: 15.8 s
+
+## Patrones y correlaciones del comportamiento
+
+Calculado con `tests/analisis/correlaciones.py` sobre 10308 interacciones FICTICIAS de 200 usuarios y 120 títulos. Coeficiente de Pearson (r): de -1 a 1; 0 = sin relación lineal. Correlación no implica causalidad.
+
+| Variable A | Variable B | n | r de Pearson | Relación |
+|---|---|---:|---:|---|
+| Calificación del usuario | % visto | 5653 | +0.86 | fuerte positiva |
+| Título de su género favorito (sí=1) | % visto | 10308 | +0.39 | moderada positiva |
+| Calificación del usuario | Repeticiones | 5653 | +0.32 | moderada positiva |
+| Favorito (sí=1) | % visto | 10308 | +0.27 | débil positiva |
+| Nota media del título | % visto | 10308 | +0.23 | débil positiva |
+| Calificación del usuario | Nota media del título | 5653 | +0.22 | débil positiva |
+| Edad del usuario | Año de estreno del título | 10308 | -0.01 | muy débil negativa |
+| Duración del título (min) | % visto | 10308 | +0.01 | muy débil positiva |
+
+**Por edad del usuario**
+
+| Segmento | Interacciones | % visto medio | Calificación media |
+|---|---:|---:|---:|
+| 18-24 | 1235 | 82.5 | 3.57 |
+| 25-34 | 1868 | 82.0 | 3.61 |
+| 35-49 | 3460 | 82.4 | 3.59 |
+| 50+ | 3745 | 80.7 | 3.54 |
+
+**Por duración preferida del usuario vs. tipo de título**
+
+| Segmento | Interacciones | % visto medio | Calificación media |
+|---|---:|---:|---:|
+| CORTA · PELICULA | 2036 | 82.3 | 3.58 |
+| CORTA · SERIE | 941 | 84.7 | 3.71 |
+| LARGA · PELICULA | 2947 | 81.1 | 3.54 |
+| LARGA · SERIE | 1213 | 79.9 | 3.51 |
+| MEDIA · PELICULA | 2225 | 81.8 | 3.58 |
+| MEDIA · SERIE | 946 | 81.8 | 3.61 |
+
+**Por género principal del título**
+
+| Segmento | Interacciones | % visto medio | Calificación media |
+|---|---:|---:|---:|
+| Acción | 791 | 77.9 | 3.45 |
+| Animación | 918 | 82.2 | 3.58 |
+| Aventura | 874 | 82.4 | 3.55 |
+| Ciencia ficción | 901 | 81.3 | 3.57 |
+| Comedia | 709 | 76.9 | 3.38 |
+| Crimen | 1057 | 83.7 | 3.69 |
+| Documental | 830 | 79.6 | 3.46 |
+| Drama | 813 | 83.4 | 3.68 |
+| Fantasía | 632 | 76.6 | 3.38 |
+| Romance | 830 | 80.9 | 3.59 |
+| Suspenso | 850 | 83.5 | 3.60 |
+| Terror | 1103 | 87.7 | 3.75 |
+
+**Lectura de los patrones**
+
+- La **calificación explícita y el % visto van muy juntos (r = +0,86)**: por eso, cuando el usuario no califica, el
+  sistema usa el % visto como preferencia implícita (`Interaction.preference()`).
+- Ver un título del **género favorito** sube el % visto (r = +0,39): justifica el filtrado basado en contenido.
+- Quien califica alto tiende a **repetir** el título (r = +0,32) y a marcarlo como favorito: señales implícitas útiles.
+- La nota media del título influye poco (r = +0,23 con el % visto) frente al gusto personal: una recomendación
+  solo por popularidad (el sistema anterior) se pierde lo que más pesa.
+- La edad y la duración del título **no** se relacionan linealmente con el consumo (r ≈ 0); el árbol de decisión
+  sí encuentra reglas no lineales con estas variables (ver «Reglas del árbol»).
+- Los usuarios que prefieren contenido corto completan más las series (84,7 %) que quienes lo prefieren largo (79,9 %).
+
+Al ser datos ficticios, los patrones reflejan cómo se generaron (arquetipos de gusto con ruido), no a usuarios reales.

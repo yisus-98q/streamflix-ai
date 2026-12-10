@@ -16,7 +16,7 @@ y un asistente conversacional con esfera animada (StreamFlix AI DJ).
 | `recommendation-engine/` | Motor en Java puro: generador de datos, modelos, árbol CART, recursividad, evaluación, asistente |
 | `datasets/` | CSV del dataset ficticio (`titles.csv`, `users.csv`, `interactions.csv`) |
 | `database/` | `schema.sql` (fuente única para Docker y el backend) |
-| `documentation/` | Arquitectura, algoritmos, infraestructura y costos, casos de éxito |
+| `documentation/` | Arquitectura, diccionario de datos, algoritmos, infraestructura y costos, casos de éxito |
 | `tests/` | Evidencias de evaluación y cómo ejecutar las pruebas |
 
 ## Cómo ejecutarlo
@@ -149,6 +149,8 @@ Informe completo, con validación cruzada de 5 particiones, comparación con el 
 ## Documentación
 
 - [Arquitectura y API](documentation/arquitectura.md)
+- [Diccionario de datos: tipos de datos y tablas](documentation/datos.md)
+- Patrones y correlaciones: sección final de [evaluacion.md](tests/resultados/evaluacion.md) (`python tests/analisis/correlaciones.py`)
 - [Algoritmos: colaborativo, contenido, híbrido, árbol de decisión, recursividad y validación](documentation/algoritmos.md)
 - [Infraestructura y costos](documentation/infraestructura-costos.md)
 - [Casos de éxito: Netflix, Amazon Prime Video, YouTube](documentation/casos-exito.md)
