@@ -453,6 +453,12 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 10px; font-
   .chat { height: auto; min-height: 480px; }
   .profile-grid, .two { grid-template-columns: 1fr; }
 }
+/* anchos medios: los enlaces pasan a una segunda fila para que la barra no desborde */
+@media (max-width: 1460px) and (min-width: 901px) {
+  .nav { flex-wrap: wrap; row-gap: 8px; }
+  .nav-right { margin-left: auto; }
+  .nav nav { order: 3; flex-basis: 100%; }
+}
 @media (max-width: 900px) {
   .nav { margin: 8px; gap: 10px; flex-wrap: wrap; }
   .icon-btn.nav-burger { display: grid; margin-left: auto; }

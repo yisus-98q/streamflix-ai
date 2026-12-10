@@ -68,7 +68,7 @@ export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = 
         const p = (t * cur.ringSpeed * 0.5 + i / Math.max(1, cur.rings)) % 1
         ctx.beginPath()
         ctx.ellipse(c, c, R * (1.05 + p * 0.75), R * (1.05 + p * 0.75) * (0.92 + 0.08 * Math.sin(t + i)), t * 0.2 + i, 0, Math.PI * 2)
-        ctx.strokeStyle = light ? `hsla(${cur.hue + i * 18},75%,58%,${(1 - p) * 0.45})` : `hsla(${cur.hue + i * 18},90%,70%,${(1 - p) * 0.35})`
+        ctx.strokeStyle = light ? `hsla(${cur.hue + i * 4},75%,58%,${(1 - p) * 0.45})` : `hsla(${cur.hue + i * 4},90%,70%,${(1 - p) * 0.35})`
         ctx.lineWidth = 1.5
         ctx.stroke()
       }
@@ -92,8 +92,8 @@ export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = 
         const y = c + Math.sin(a * 1.1) * off * Math.cos(t * 0.5 + i)
         const br = R * (0.55 + 0.15 * Math.sin(t * 1.3 + i))
         const grd = ctx.createRadialGradient(x, y, 0, x, y, br)
-        grd.addColorStop(0, light ? `hsla(${cur.hue + i * 22 - 30},90%,${58 + i * 3}%,0.72)` : `hsla(${cur.hue + i * 22 - 30},95%,${62 + i * 3}%,0.85)`)
-        grd.addColorStop(1, `hsla(${cur.hue + i * 22},90%,50%,0)`)
+        grd.addColorStop(0, light ? `hsla(${cur.hue + i * 5 - 10},90%,${58 + i * 3}%,0.72)` : `hsla(${cur.hue + i * 5 - 10},95%,${62 + i * 3}%,0.85)`)
+        grd.addColorStop(1, `hsla(${cur.hue + i * 5},90%,50%,0)`)
         ctx.fillStyle = grd
         ctx.fillRect(0, 0, W, W)
       }
@@ -116,7 +116,7 @@ export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = 
         const p = parts[i]
         const a = p.a + t * p.s
         const rr = R * (1.15 + p.r * 0.6)
-        ctx.fillStyle = `hsla(${cur.hue + 40},${light ? '85%,58%' : '100%,80%'},${0.4 + 0.4 * Math.sin(t * 3 + i)})`
+        ctx.fillStyle = `hsla(${cur.hue + 8},${light ? '85%,58%' : '100%,80%'},${0.4 + 0.4 * Math.sin(t * 3 + i)})`
         ctx.beginPath()
         ctx.arc(c + Math.cos(a) * rr, c + Math.sin(a) * rr * 0.55, 1.6, 0, Math.PI * 2)
         ctx.fill()
