@@ -65,7 +65,8 @@ export default function Assistant() {
       setState(r.items?.length ? 'recommending' : 'idle')
       if (r.items?.length) setTimeout(() => setState((s) => (s === 'recommending' ? 'idle' : s)), 6000)
     } catch (e) {
-      setMsgs((m) => [...m, { from: 'ai', text: 'No pude consultar el motor de recomendaciones: ' + e.message }])
+      console.warn('StreamFlix AI:', e.message) // el detalle tecnico queda en la consola, no en el chat
+      setMsgs((m) => [...m, { from: 'ai', text: 'No puedo conectarme ahora mismo. Inténtalo en un momento.' }])
       setState('error')
       setTimeout(() => setState((s) => (s === 'error' ? 'idle' : s)), 3000)
     }
