@@ -2,8 +2,8 @@ import React, { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import Sphere from './Sphere.jsx'
 
-const LINKS = [['inicio', 'Inicio'], ['explorar', 'Explorar'], ['mi-contenido', 'Mi contenido'], ['perfil', 'Perfil'], ['ai', 'StreamFlix AI'], ['evidencias', 'Evidencias'], ['admin', 'Administración']]
-const ADMIN_ONLY = ['evidencias', 'admin']
+const LINKS = [['inicio', 'Inicio'], ['explorar', 'Explorar'], ['mi-contenido', 'Mi contenido'], ['perfil', 'Perfil'], ['ai', 'StreamFlix AI'], ['admin', 'Administración']]
+const ADMIN_ONLY = ['admin'] // Evidencias se abre desde Administración
 
 export default function Nav({ page }) {
   const { me, logout, users, userId, setUserId, go, theme, toggleTheme } = useContext(AppContext)
@@ -26,10 +26,10 @@ export default function Nav({ page }) {
         <button className="icon-btn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Cambiar a tema blanco' : 'Cambiar a tema oscuro'} title={theme === 'dark' ? 'Tema blanco' : 'Tema oscuro'}>{theme === 'dark' ? '☀' : '☾'}</button>
         <button className="mini-sphere" onClick={() => go('ai')} aria-label="Abrir StreamFlix AI DJ"><Sphere size={34} state="idle" mini /></button>
         {admin ? (
-          <label className="user-select" title="Como administrador puedes ver la plataforma como cualquier usuario">
-            <span className="chip glow">Admin</span>
-            <select value={userId} onChange={(e) => setUserId(Number(e.target.value))} aria-label="Ver como usuario">
-              {users.map((u) => <option key={u.id} value={u.id}>{u.name} (#{u.id})</option>)}
+          <label className="user-select" title={`${me.name}: elige qué perfil ver en la plataforma`}>
+            <span className="avatar" aria-hidden="true">{me.name[0]}</span>
+            <select value={userId} onChange={(e) => setUserId(Number(e.target.value))} aria-label="Ver la plataforma como">
+              {users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           </label>
         ) : (
