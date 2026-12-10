@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="es" data-theme="light">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fbfaf7" />
+    <meta name="theme-color" content="#eeebe5" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- aplica el tema antes de pintar para evitar el parpadeo: preferencia manual o, si no hay, la del sistema -->
+    <script>
+      try {
+        var t = localStorage.getItem('sf-theme-choice') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = t
+      } catch (e) { document.documentElement.dataset.theme = 'light' }
+    </script>
     <link rel="icon" href="/favicon.svg" />
     <title>StreamFlix AI</title>
   </head>

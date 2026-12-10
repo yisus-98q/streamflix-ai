@@ -32,8 +32,11 @@ export default function App() {
   const [version, setVersion] = useState(0)     // sube cuando cambian datos del usuario
   const [toast, setToast] = useState(null)
   const [error, setError] = useState(null)
-  // Tema: blanco por defecto; el oscuro queda disponible con el boton de la barra superior
-  const [theme, setTheme] = useState(() => localStorage.getItem('sf-theme') || 'light')
+  // Tema: sigue al sistema hasta que el usuario elige uno con el boton; esa eleccion manual se recuerda
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  const [systemTheme, setSystemTheme] = useState(() => (darkQuery.matches ? 'dark' : 'light'))
+  const [themeChoice, setThemeChoice] = useState(() => localStorage.getItem('sf-theme-choice'))
+  const theme = themeChoice || systemTheme
 
   useEffect(() => {
     const on = () => setPage(pageFromHash())
@@ -54,10 +57,19 @@ export default function App() {
   }, [me])
   useEffect(() => { localStorage.setItem('sf-user', userId) }, [userId])
   useEffect(() => {
+    const on = (e) => setSystemTheme(e.matches ? 'dark' : 'light')
+    darkQuery.addEventListener('change', on)
+    return () => darkQuery.removeEventListener('change', on)
+  }, [])
+  useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#070a14' : '#fbfaf7')
-    localStorage.setItem('sf-theme', theme)
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme === 'dark' ? '#17120b' : '#eeebe5')
   }, [theme])
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    localStorage.setItem('sf-theme-choice', next)
+    setThemeChoice(next)
+  }
   useEffect(() => { setModal(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }, [page])
 
   const go = (p) => { window.location.hash = '#/' + p }
@@ -70,7 +82,7 @@ export default function App() {
 
   const logout = () => { api.logout().catch(() => {}); session.set(null); setMe(null) }
   const activeUser = me && me.role !== 'ADMIN' ? me.userId : userId // un usuario solo ve su propio perfil
-  const ctx = { me, logout, theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), userId: activeUser, setUserId, users, go, openTitle: setModal, play: setPlaying, version, refresh, notify }
+  const ctx = { me, logout, theme, toggleTheme, userId: activeUser, setUserId, users, go, openTitle: setModal, play: setPlaying, version, refresh, notify }
   const Page = ADMIN_PAGES.includes(page) && me?.role !== 'ADMIN' ? Home : PAGES[page] // la proteccion real esta en el backend
 
   if (checking) return <div className="loader" />
