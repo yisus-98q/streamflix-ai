@@ -8,14 +8,14 @@ usuarios son **ficticios**. Este informe solo recoge resultados obtenidos en las
 
 | Conjunto | Resultado | Cómo reproducirlo |
 |---|---|---|
-| Pruebas automáticas JUnit | **27 de 27 correctas** (motor 10, API 8, administración 9) | `mvnw.cmd clean install` |
+| Pruebas automáticas JUnit | **28 de 28 correctas** (motor 11, API 8, administración 9) | `mvnw.cmd package` (10 dic) |
 | Recorrido E2E contra el backend en marcha (Tomcat real) | **14 de 14 correctos** | `node tests/e2e/e2e.mjs http://localhost:8080 <contraseña admin> <archivo.mp4> <carpeta STREAMFLIX>` |
 | Evaluación de los modelos | Informe regenerado: [`evaluacion.md`](evaluacion.md) | `mvnw.cmd -pl recommendation-engine exec:java -Dexec.args="datasets tests/resultados"` |
 
-Salida de Maven (`clean install`):
+Salida de Maven (`package`, 10 de diciembre de 2026):
 
 ```
-Tests run: 10, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.engine.EngineTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.engine.EngineTest
 Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.api.AdminApiTest
 Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in com.streamflix.api.ApiTest
 BUILD SUCCESS
@@ -74,6 +74,7 @@ Medido en Chrome a 1242×552 px con la sesión de administrador, sobre PostgreSQ
 | Reproducción | Servicio del vídeo con URL firmada y peticiones Range (206): test y E2E 9-11 | Verificado en el servidor. **No verificado** en un navegador |
 | Base de datos | Pruebas JUnit en H2 modo PostgreSQL. Contra **PostgreSQL 18.6** (clúster del proyecto, puerto 5434): creación de las 9 tablas, siembra, registro y login con curl (10 casos: alta, duplicado 409, contraseña corta 400, login correcto e incorrecto 401, `/auth/me`, acceso propio, acceso ajeno 403, sin token 401, logout) y la cuenta creada **sigue existiendo tras reiniciar el backend** | Verificado. Las 25 pruebas JUnit y el recorrido E2E solo se han ejecutado en H2 |
 | Asistente IA | `ApiTest.assistantReturnsCatalogTitles`, `EngineTest.assistantHandlesSpecExamples` (solo devuelve títulos del catálogo) | Verificado |
+| Asistente IA · conversación (PCI fase 1) | `EngineTest.assistantKeepsConversationContext` («otra» no repite, «más corta» y «mejor una serie» heredan el resto de filtros, avisa si se agotan las opciones, gracias/chau/ayuda, saludo sin nombre) y charla real contra el backend del 10 dic (6 turnos, 0 repetidos) | Verificado |
 | Ficha de producción | `productionSheetStoresContextChecklistAndBuildsCoverPrompt` | Verificado |
 | Métricas (Precision, Recall, F1, NDCG, RMSE, MAE, validación cruzada) | `EngineTest.f1IsHarmonicMeanOfPrecisionAndRecall`; informe regenerado: las métricas previas no cambian y el dataset regenerado es idéntico byte a byte | Verificado |
 

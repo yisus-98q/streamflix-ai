@@ -146,7 +146,7 @@ public class EngineService {
         if (isNew) repo.insertTitle(t); else repo.updateTitle(t);
         store.putTitle(t);
         Models m = Models.build(store, HybridRecommender.Weights.DEFAULT);
-        assistant = new AssistantEngine(store, m);
+        assistant = assistant.withModels(m);
         models = m;
         return t;
     }

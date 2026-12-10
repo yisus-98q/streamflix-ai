@@ -61,10 +61,30 @@ public class AssistantEngine {
             "harry potter", Map.of("género:Fantasía", 1.0, "tema:magia", 0.8, "género:Aventura", 0.5),
             "seven", Map.of("género:Suspenso", 1.0, "género:Crimen", 0.8, "tema:investigación", 0.5, "subgénero:Policial", 0.5));
 
+    /** Contexto de la conversacion de un perfil: ultimos filtros y titulos ya sugeridos. */
+    private record Context(Set<String> genres, String type, Integer maxDur, Integer minDur, Integer yearFrom, Integer yearTo,
+                           Integer refTitleId, String refName, Set<Integer> shown) {}
+
+    /** Mensajes que continuan la peticion anterior ("otra", "mas corta", "y de terror?", "ya la vi"). */
+    private static final Pattern FOLLOW_UP = Pattern.compile(
+            "^(y|pero|mejor|ahora|mas|menos|otra|otras|otro|otros|algo mas|que sea|ya la vi|ya lo vi|no me gusta|no me convence)\\b");
+
     private final DataStore store;
     private final Models models;
+    private final Map<Integer, Context> memory;
 
-    public AssistantEngine(DataStore store, Models models) { this.store = store; this.models = models; }
+    public AssistantEngine(DataStore store, Models models) { this(store, models, new java.util.concurrent.ConcurrentHashMap<>()); }
+
+    private AssistantEngine(DataStore store, Models models, Map<Integer, Context> memory) {
+        this.store = store; this.models = models; this.memory = memory;
+    }
+
+    /** Motor con modelos nuevos que conserva las conversaciones en curso. */
+    public AssistantEngine withModels(Models m) { return new AssistantEngine(store, m, memory); }
+
+    static boolean isFollowUp(String q) {
+        return FOLLOW_UP.matcher(q).find() || q.split(" ").length <= 4 && q.matches(".*\\b(otra|otras|otro|otros|opciones)\\b.*");
+    }
 
     public Reply reply(int userId, String text) {
         User user = store.user(userId);
@@ -72,10 +92,20 @@ public class AssistantEngine {
         Map<String, Object> understood = new LinkedHashMap<>();
         if (user == null) return new Reply("error", "No encuentro ese perfil de usuario de prueba.", List.of(), Map.of(), understood);
 
-        if (q.isBlank() || q.matches("(hola|buenas|hey|buenos dias|buenas noches|buenas tardes)\\W*")) {
-            return new Reply("saludo", "¡Hola, " + user.name().split(" ")[0] + "! Soy StreamFlix AI DJ. Pídeme algo como "
-                    + "\"una película de suspenso para esta noche\" o \"algo parecido a Interstellar\".", List.of(), Map.of(), understood);
+        if (q.isBlank() || q.matches("(hola|buenas|hey|buenos dias|buenas noches|buenas tardes|que tal|hola que tal)\\W*")) {
+            return new Reply("saludo", "¡Hola! ¿Qué tal? Soy StreamFlix AI. Pídeme algo como "
+                    + "\"una película de suspenso para esta noche\" o \"algo parecido a Interstellar\", y luego lo afinamos: "
+                    + "\"otra\", \"más corta\" o \"mejor de terror\".", List.of(), Map.of(), understood);
         }
+        if (q.matches("(muchas )?(gracias|grax|mil gracias|gracias causa|ok gracias|listo gracias)\\W*.*") && q.split(" ").length <= 5)
+            return new Reply("agradecimiento", "¡De nada! Cuando quieras te busco otra.", List.of(), Map.of(), understood);
+        if (q.matches("(chau|chao|adios|nos vemos|hasta luego|bye)\\W*.*") && q.split(" ").length <= 5)
+            return new Reply("despedida", "¡Chau! Que disfrutes la función.", List.of(), Map.of(), understood);
+        if (q.matches(".*\\b(ayuda|que puedes hacer|como funcionas|que sabes hacer)\\b.*"))
+            return new Reply("ayuda", "Te recomiendo películas y series del catálogo según tus gustos. Puedes pedirme un género, "
+                    + "un formato (película o serie), la duración (\"para esta noche\", \"corta\"), una época (\"de los 90\") o "
+                    + "\"algo parecido a\" un título. Después dime \"otra\", \"más corta\" o \"mejor una serie\" y sigo desde ahí. "
+                    + "También puedo analizar tus gustos.", List.of(), Map.of(), understood);
         if (q.contains("mis gustos") && (q.contains("analiz") || q.contains("cuales") || q.contains("como son"))
                 || q.contains("analiza") || q.contains("mi perfil") || q.contains("que me gusta")) {
             Map<String, Object> a = analyze(userId);
@@ -117,6 +147,22 @@ public class AssistantEngine {
         }
         if (refTitle == null) refTitle = findTitle(q);
 
+        // --- continuacion: lo que el mensaje no dice se hereda de la peticion anterior
+        Context prev = memory.get(userId);
+        boolean followUp = prev != null && isFollowUp(q);
+        if (followUp) {
+            if (genres.isEmpty()) genres.addAll(prev.genres());
+            if (type == null) type = prev.type();
+            if (maxDur == null && minDur == null) { maxDur = prev.maxDur(); minDur = prev.minDur(); }
+            if (yearFrom == null && yearTo == null) { yearFrom = prev.yearFrom(); yearTo = prev.yearTo(); }
+            if (refTitle == null && refName == null && refFeatures == null) {
+                if (prev.refTitleId() != null) refTitle = store.title(prev.refTitleId());
+                else if (prev.refName() != null) { refName = prev.refName(); refFeatures = REFERENCES.get(refName); }
+            }
+        }
+        Set<Integer> shownBefore = followUp ? prev.shown() : Set.of();
+        understood.put("continuaConversacion", followUp);
+
         understood.put("generos", genres);
         if (type != null) understood.put("formato", type);
         if (maxDur != null) understood.put("duracionMax", maxDur);
@@ -153,6 +199,12 @@ public class AssistantEngine {
             basis = "el modelo híbrido (colaborativo + contenido + popularidad)";
         }
 
+        ranked.removeIf(s -> shownBefore.contains(s.titleId()));
+        if (ranked.isEmpty()) {
+            return new Reply("recomendacion", "Ya te mostré todo lo que encaja con eso. ¿Probamos con otro género o formato?",
+                    List.of(), Map.of(), understood);
+        }
+
         final Integer fMaxDur = maxDur, fMinDur = minDur, fFrom = yearFrom, fTo = yearTo;
         final String fType = type;
         java.util.function.Predicate<Title> filter = t ->
@@ -166,14 +218,27 @@ public class AssistantEngine {
         String relaxed = "";
         if (result.isEmpty() && !genres.isEmpty()) {
             relaxed = " No encontré nada con todos los filtros, así que relajé la duración y la época.";
-            result = ranked.stream().filter(s -> store.title(s.titleId()).genres().stream().anyMatch(genres::contains)).limit(6).toList();
+            result = ranked.stream().filter(s -> {
+                Title t = store.title(s.titleId());
+                return t.genres().stream().anyMatch(genres::contains) && (fType == null || fType.equals(t.type()));
+            }).limit(6).toList();
+        }
+        if (result.isEmpty() && followUp) {
+            return new Reply("recomendacion", "Ya te mostré todas las opciones que encajan con eso. ¿Probamos con otro género o formato?",
+                    List.of(), Map.of(), understood);
         }
         if (result.isEmpty()) {
             relaxed = " No encontré coincidencias exactas; te muestro lo mejor para tu perfil.";
             result = ranked.stream().limit(6).toList();
         }
 
+        Set<Integer> shown = new LinkedHashSet<>(shownBefore);
+        result.forEach(s -> shown.add(s.titleId()));
+        memory.put(userId, new Context(new LinkedHashSet<>(genres), type, maxDur, minDur, yearFrom, yearTo,
+                refTitle == null ? null : refTitle.id(), refName, shown));
+
         StringBuilder msg = new StringBuilder();
+        if (followUp) msg.append("Listo, sin repetir lo anterior. ");
         if (refTitle == null && refName != null && refFeatures == null)
             msg.append("No tengo \"").append(refName).append("\" en el catálogo de prueba ni sus rasgos; uso tus gustos. ");
         else if (refTitle == null && refFeatures != null)

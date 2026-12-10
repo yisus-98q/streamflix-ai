@@ -108,6 +108,8 @@ La **ficha de producción** de cada título (contexto, personajes, escenarios, v
 prompts de portada, banner, personajes, escenarios, fotogramas y vídeo para Google Flow. Todos comparten una «biblia visual»
 para mantener la continuidad; si falta un dato de la ficha, el prompt lo señala en lugar de inventarlo.
 
+El asistente **recuerda la conversación** de cada perfil (PCI fase 1): después de una petición se puede decir «otra», «más corta», «más reciente», «mejor una serie» o «y de terror?», y conserva el resto de filtros sin repetir títulos ya sugeridos. Si no quedan opciones lo dice en lugar de sugerir algo que no encaja. También responde a «gracias», «chau» y «¿qué puedes hacer?». La memoria vive en el servidor y se pierde al reiniciarlo.
+
 El asistente StreamFlix AI puede leer sus respuestas con una voz local en español del sistema (no usa voces de Google).
 Se controla con un único botón **Sonido: activo / inactivo**, que recuerda la elección. El tema claro u oscuro sigue al
 sistema operativo hasta que se elige uno a mano con el botón de la barra.

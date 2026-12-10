@@ -131,6 +131,58 @@ class EngineTest {
     }
 
     @Test
+    void assistantKeepsConversationContext() {
+        var a = new AssistantEngine(store, models);
+        var first = a.reply(2, "Recomiéndame una película");
+        Set<Integer> shown = new java.util.HashSet<>();
+        first.recommendations().forEach(s -> shown.add(s.titleId()));
+        assertFalse(shown.isEmpty());
+
+        var other = a.reply(2, "otra");
+        assertEquals(true, other.understood().get("continuaConversacion"));
+        assertFalse(other.recommendations().isEmpty());
+        other.recommendations().forEach(s -> {
+            assertFalse(shown.contains(s.titleId()), "no repite títulos ya sugeridos");
+            assertEquals("PELICULA", store.title(s.titleId()).type());
+        });
+
+        var shorter = a.reply(2, "y que sea más corta");
+        assertFalse(shorter.recommendations().isEmpty());
+        shorter.recommendations().forEach(s -> {
+            var t = store.title(s.titleId());
+            assertEquals("PELICULA", t.type());
+            assertTrue(t.durationMin() <= 100);
+        });
+
+        // si se agotan las opciones, lo dice en vez de sugerir algo que no encaja
+        a.reply(2, "Recomiéndame una película de terror");
+        for (int i = 0; i < 40; i++) {
+            var r = a.reply(2, "otra");
+            r.recommendations().forEach(s -> assertTrue(store.title(s.titleId()).genres().contains("Terror")));
+            if (r.recommendations().isEmpty()) { assertTrue(r.message().startsWith("Ya te mostré")); break; }
+        }
+        a.reply(2, "mejor una serie").recommendations().forEach(s -> {
+            var t = store.title(s.titleId());
+            assertTrue(t.genres().contains("Terror"), "conserva el género tras agotar opciones");
+            assertEquals("SERIE", t.type());
+        });
+
+        var series = a.reply(2, "mejor una serie de comedia");
+        series.recommendations().forEach(s -> {
+            var t = store.title(s.titleId());
+            assertTrue(t.genres().contains("Comedia"));
+            assertEquals("SERIE", t.type());
+        });
+
+        var fresh = a.reply(2, "Recomiéndame una película de ciencia ficción para esta noche");
+        assertEquals(false, fresh.understood().get("continuaConversacion"));
+        assertEquals("agradecimiento", a.reply(2, "gracias").intent());
+        assertEquals("despedida", a.reply(2, "chau").intent());
+        assertEquals("ayuda", a.reply(2, "¿qué puedes hacer?").intent());
+        assertFalse(a.reply(2, "hola").message().contains(store.user(2).name().split(" ")[0]));
+    }
+
+    @Test
     void f1IsHarmonicMeanOfPrecisionAndRecall() {
         assertEquals(2.0 / 3, com.streamflix.engine.eval.Evaluator.f1(0.5, 1.0), 1e-9);
         assertEquals(0.3, com.streamflix.engine.eval.Evaluator.f1(0.3, 0.3), 1e-9);
