@@ -161,10 +161,10 @@ export default function Insights() {
             <h3>Separación cronológica <small className="muted">entrena con lo anterior a {r.temporalCutoff.slice(0, 10)} y prueba con lo posterior</small></h3>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Modelo</th><th>Precision@K</th><th>Recall@K</th><th>NDCG@K</th><th>RMSE</th><th>MAE</th><th>ms/usuario</th><th>Cobertura</th></tr></thead>
+                <thead><tr><th>Modelo</th><th>Precision@K</th><th>Recall@K</th><th>F1@K</th><th>NDCG@K</th><th>RMSE</th><th>MAE</th><th>ms/usuario</th><th>Cobertura</th></tr></thead>
                 <tbody>{r.temporal.map((m) => (
                   <tr key={m.model} className={m.model === r.bestModel ? 'best' : ''}>
-                    <td>{m.model}{m.model === r.bestModel && ' ★'}</td><td>{fmt.n(m.precision)}</td><td>{fmt.n(m.recall)}</td><td>{fmt.n(m.ndcg)}</td>
+                    <td>{m.model}{m.model === r.bestModel && ' ★'}</td><td>{fmt.n(m.precision)}</td><td>{fmt.n(m.recall)}</td><td>{fmt.n(m.f1)}</td><td>{fmt.n(m.ndcg)}</td>
                     <td>{fmt.n(m.rmse)}</td><td>{fmt.n(m.mae)}</td><td>{fmt.n(m.msPerUser, 2)}</td><td>{fmt.pct(m.coverage, 0)}</td>
                   </tr>))}
                 </tbody>

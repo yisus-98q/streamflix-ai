@@ -43,10 +43,11 @@ public final class ReportFormat {
     }
 
     private static void table(StringBuilder s, List<Evaluator.ModelMetrics> rows, boolean std) {
-        s.append("| Modelo | Precision@K | Recall@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |\n|---|---|---|---|---|---|---|---|\n");
+        s.append("| Modelo | Precision@K | Recall@K | F1@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |\n|---|---|---|---|---|---|---|---|---|\n");
         for (var m : rows)
-            s.append(String.format(Locale.ROOT, "| %s | %s | %s | %s | %s | %s | %.2f | %.0f %% |%n", m.model(),
-                    v(m.precision(), std ? m.precisionStd() : -1), v(m.recall(), std ? m.recallStd() : -1), v(m.ndcg(), std ? m.ndcgStd() : -1),
+            s.append(String.format(Locale.ROOT, "| %s | %s | %s | %s | %s | %s | %s | %.2f | %.0f %% |%n", m.model(),
+                    v(m.precision(), std ? m.precisionStd() : -1), v(m.recall(), std ? m.recallStd() : -1), v(m.f1(), std ? m.f1Std() : -1),
+                    v(m.ndcg(), std ? m.ndcgStd() : -1),
                     m.rmse() == null ? "-" : String.format(Locale.ROOT, "%.3f", m.rmse()),
                     m.mae() == null ? "-" : String.format(Locale.ROOT, "%.3f", m.mae()), m.msPerUser(), 100 * m.coverage()));
     }

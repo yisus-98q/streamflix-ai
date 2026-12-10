@@ -129,4 +129,12 @@ class EngineTest {
                 .forEach(s -> assertFalse(seen.contains(s.titleId())));
         assertEquals("analisis", a.reply(1, "Analiza mis gustos").intent());
     }
+
+    @Test
+    void f1IsHarmonicMeanOfPrecisionAndRecall() {
+        assertEquals(2.0 / 3, com.streamflix.engine.eval.Evaluator.f1(0.5, 1.0), 1e-9);
+        assertEquals(0.3, com.streamflix.engine.eval.Evaluator.f1(0.3, 0.3), 1e-9);
+        assertEquals(0.0, com.streamflix.engine.eval.Evaluator.f1(0.0, 0.0));
+        assertEquals(0.0, com.streamflix.engine.eval.Evaluator.f1(0.0, 0.8));
+    }
 }

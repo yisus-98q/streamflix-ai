@@ -2,27 +2,27 @@
 
 > Resultados obtenidos con datos FICTICIOS generados para la demostración. No son cifras de una empresa real.
 
-Generado: 2026-12-03T23:14:32 · Usuarios: 200 · Títulos: 120 · Interacciones: 10308 · Calificaciones explícitas: 5653 · K = 10
+Generado: 2026-12-09T20:13:50 · Usuarios: 200 · Títulos: 120 · Interacciones: 10308 · Calificaciones explícitas: 5653 · K = 10
 
 ## Validación cruzada (5 particiones)
 
-| Modelo | Precision@K | Recall@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |
-|---|---|---|---|---|---|---|---|
-| Popularidad (sistema anterior) | 0.187 ± 0.006 | 0.283 ± 0.013 | 0.264 ± 0.009 | 1.000 | 0.837 | 0.09 | 35 % |
-| Filtrado colaborativo | 0.356 ± 0.003 | 0.552 ± 0.008 | 0.553 ± 0.009 | 0.891 | 0.713 | 1.25 | 96 % |
-| Filtrado por contenido | 0.343 ± 0.003 | 0.525 ± 0.005 | 0.495 ± 0.009 | 0.919 | 0.738 | 1.40 | 100 % |
-| Híbrido | 0.387 ± 0.003 | 0.594 ± 0.009 | 0.606 ± 0.007 | 0.842 | 0.683 | 2.24 | 99 % |
-| Árbol de decisión | 0.395 ± 0.003 | 0.606 ± 0.011 | 0.608 ± 0.010 | - | - | 4.03 | 100 % |
+| Modelo | Precision@K | Recall@K | F1@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |
+|---|---|---|---|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.187 ± 0.006 | 0.283 ± 0.013 | 0.215 ± 0.008 | 0.264 ± 0.009 | 1.000 | 0.837 | 0.12 | 35 % |
+| Filtrado colaborativo | 0.356 ± 0.003 | 0.552 ± 0.008 | 0.413 ± 0.003 | 0.553 ± 0.009 | 0.891 | 0.713 | 1.36 | 96 % |
+| Filtrado por contenido | 0.343 ± 0.003 | 0.525 ± 0.005 | 0.397 ± 0.004 | 0.495 ± 0.009 | 0.919 | 0.738 | 1.59 | 100 % |
+| Híbrido | 0.387 ± 0.003 | 0.594 ± 0.009 | 0.448 ± 0.003 | 0.606 ± 0.007 | 0.842 | 0.683 | 2.32 | 99 % |
+| Árbol de decisión | 0.395 ± 0.003 | 0.606 ± 0.011 | 0.457 ± 0.003 | 0.608 ± 0.010 | - | - | 4.67 | 100 % |
 
 ## Separación cronológica (entrena antes de 2026-09-02T18:00, prueba después)
 
-| Modelo | Precision@K | Recall@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |
-|---|---|---|---|---|---|---|---|
-| Popularidad (sistema anterior) | 0.194 | 0.278 | 0.286 | 0.985 | 0.821 | 0.05 | 37 % |
-| Filtrado colaborativo | 0.341 | 0.515 | 0.524 | 0.928 | 0.744 | 0.92 | 94 % |
-| Filtrado por contenido | 0.345 | 0.523 | 0.509 | 0.908 | 0.726 | 1.33 | 100 % |
-| Híbrido | 0.368 | 0.557 | 0.573 | 0.856 | 0.694 | 2.06 | 97 % |
-| Árbol de decisión | 0.416 | 0.628 | 0.634 | - | - | 2.83 | 100 % |
+| Modelo | Precision@K | Recall@K | F1@K | NDCG@K | RMSE | MAE | ms/usuario | Cobertura |
+|---|---|---|---|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.194 | 0.278 | 0.219 | 0.286 | 0.985 | 0.821 | 0.05 | 37 % |
+| Filtrado colaborativo | 0.341 | 0.515 | 0.390 | 0.524 | 0.928 | 0.744 | 1.05 | 94 % |
+| Filtrado por contenido | 0.345 | 0.523 | 0.397 | 0.509 | 0.908 | 0.726 | 0.91 | 100 % |
+| Híbrido | 0.368 | 0.557 | 0.422 | 0.573 | 0.856 | 0.694 | 1.97 | 97 % |
+| Árbol de decisión | 0.416 | 0.628 | 0.478 | 0.634 | - | - | 3.30 | 100 % |
 
 **Mejor modelo (NDCG@10 cronológico): Árbol de decisión**
 
@@ -31,10 +31,10 @@ Generado: 2026-12-03T23:14:32 · Usuarios: 200 · Títulos: 120 · Interacciones
 | Modelo | Precisión@K | Respuesta (ms/usuario) | Satisfacción (1-5) | Min. vistos/usuario | % completadas | Aciertos |
 |---|---|---|---|---|---|---|
 | Popularidad (sistema anterior) | 0.194 | 0.05 | 3.96 | 464 | 65.6 % | 546 |
-| Filtrado colaborativo | 0.341 | 0.92 | 4.32 | 698 | 84.3 % | 785 |
-| Filtrado por contenido | 0.345 | 1.33 | 4.37 | 653 | 85.6 % | 778 |
-| Híbrido | 0.368 | 2.06 | 4.34 | 731 | 84.6 % | 840 |
-| Árbol de decisión | 0.416 | 2.83 | 4.35 | 793 | 83.8 % | 938 |
+| Filtrado colaborativo | 0.341 | 1.05 | 4.32 | 698 | 84.3 % | 785 |
+| Filtrado por contenido | 0.345 | 0.91 | 4.37 | 653 | 85.6 % | 778 |
+| Híbrido | 0.368 | 1.97 | 4.34 | 731 | 84.6 % | 840 |
+| Árbol de decisión | 0.416 | 3.30 | 4.35 | 793 | 83.8 % | 938 |
 
 Satisfacción = calificación (o preferencia implícita escalada a 1-5) de los títulos recomendados que el usuario vio en el periodo de prueba.
 
@@ -55,8 +55,8 @@ Filas entrenamiento/prueba: 8246 / 2062 · Distribución de clases: {BAJO=1170, 
 
 | Modelo | Exactitud | Entrenamiento (ms) |
 |---|---|---|
-| CART propio (63 nodos, profundidad 5) | 0.655 | 129 |
-| Smile DecisionTree | 0.667 | 293 |
+| CART propio (63 nodos, profundidad 5) | 0.655 | 148 |
+| Smile DecisionTree | 0.667 | 278 |
 | Clase mayoritaria (referencia) | 0.615 | - |
 
 ### Reglas del árbol (entrenado con todos los datos)
@@ -94,4 +94,4 @@ Filas entrenamiento/prueba: 8246 / 2062 · Distribución de clases: {BAJO=1170, 
 - SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo > 6.95 Y Géneros vistos antes ≤ 13.50 ENTONCES interés ALTO (95% de 848 casos)
 - SI Género preferido > 0.50 Y Valoración del catálogo > 6.35 Y Calificación histórica > 0.79 Y Valoración del catálogo > 6.95 Y Géneros vistos antes > 13.50 ENTONCES interés ALTO (99% de 237 casos)
 
-Tiempo total de evaluación: 15.2 s
+Tiempo total de evaluación: 15.8 s

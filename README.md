@@ -83,13 +83,15 @@ El asistente StreamFlix AI DJ lee sus respuestas con una **voz femenina en espa�
 
 ## Resultados (datos ficticios, separación cronológica, K = 10)
 
-| Modelo | Precision@10 | Recall@10 | NDCG@10 | RMSE |
-|---|---|---|---|---|
-| Popularidad (sistema anterior) | 0.194 | 0.278 | 0.286 | 0.985 |
-| Filtrado colaborativo | 0.341 | 0.515 | 0.524 | 0.928 |
-| Filtrado por contenido | 0.345 | 0.523 | 0.509 | 0.908 |
-| Híbrido (50/40/10) | 0.368 | 0.557 | 0.573 | 0.856 |
-| **Árbol de decisión** | **0.416** | **0.628** | **0.634** | — |
+| Modelo | Precision@10 | Recall@10 | F1@10 | NDCG@10 | RMSE | MAE |
+|---|---|---|---|---|---|---|
+| Popularidad (sistema anterior) | 0.194 | 0.278 | 0.219 | 0.286 | 0.985 | 0.821 |
+| Filtrado colaborativo | 0.341 | 0.515 | 0.390 | 0.524 | 0.928 | 0.744 |
+| Filtrado por contenido | 0.345 | 0.523 | 0.397 | 0.509 | 0.908 | 0.726 |
+| Híbrido (50/40/10) | 0.368 | 0.557 | 0.422 | 0.573 | 0.856 | 0.694 |
+| **Árbol de decisión** | **0.416** | **0.628** | **0.478** | **0.634** | — | — |
+
+F1@10 es la media de los F1 de cada usuario. El árbol clasifica interés y no predice calificaciones, por eso no tiene RMSE ni MAE.
 
 Informe completo, con validación cruzada de 5 particiones, comparación con el sistema anterior y reglas del árbol:
 [`tests/resultados/evaluacion.md`](tests/resultados/evaluacion.md).

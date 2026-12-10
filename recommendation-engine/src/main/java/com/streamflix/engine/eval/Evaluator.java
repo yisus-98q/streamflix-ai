@@ -20,12 +20,13 @@ import java.util.stream.Collectors;
  * 2. Separacion cronologica: se entrena con el 80 % mas antiguo y se prueba con el 20 % mas reciente,
  *    para no usar informacion del futuro para predecir el pasado.
  *
- * Metricas de ranking (top-K): Precision@K, Recall@K, NDCG@K. Relevante = preferencia >= 0.6.
+ * Metricas de ranking (top-K): Precision@K, Recall@K, F1@K (media de los F1 por usuario), NDCG@K. Relevante = preferencia >= 0.6.
  * Metricas de calificacion: RMSE y MAE sobre las interacciones de prueba con calificacion explicita.
  */
 public class Evaluator {
     public record ModelMetrics(String model, double precision, double recall, double ndcg, Double rmse, Double mae,
-                               double precisionStd, double recallStd, double ndcgStd, double msPerUser, double coverage) {}
+                               double precisionStd, double recallStd, double ndcgStd, double msPerUser, double coverage,
+                               double f1, double f1Std) {}
 
     public record BusinessMetrics(String model, double precision, double responseMs, double satisfaction,
                                   double watchMinutesPerUser, double completionRate, int hits) {}
@@ -50,7 +51,7 @@ public class Evaluator {
         // ---- 1. validacion cruzada
         List<Interaction> shuffled = new ArrayList<>(all);
         Collections.shuffle(shuffled, new Random(seed));
-        Map<String, List<double[]>> perFold = new LinkedHashMap<>(); // modelo -> [p, r, ndcg, rmse, mae, ms, cov]
+        Map<String, List<double[]>> perFold = new LinkedHashMap<>(); // modelo -> [p, r, ndcg, rmse, mae, ms, cov, f1]
         for (int f = 0; f < folds; f++) {
             List<Interaction> train = new ArrayList<>(), test = new ArrayList<>();
             for (int i = 0; i < shuffled.size(); i++) (i % folds == f ? test : train).add(shuffled.get(i));
@@ -99,7 +100,7 @@ public class Evaluator {
     /** Evalua un modelo: el usuario recibe K recomendaciones (excluyendo lo que ya vio en entrenamiento). */
     private Eval evaluate(Recommender r, DataStore train, List<Interaction> test, DataStore full) {
         Map<Integer, List<Interaction>> testByUser = test.stream().collect(Collectors.groupingBy(Interaction::userId));
-        double sp = 0, sr = 0, sn = 0;
+        double sp = 0, sr = 0, sn = 0, sf = 0;
         int nUsers = 0, hits = 0, completed = 0;
         double satisfaction = 0, minutes = 0;
         long nanos = 0;
@@ -131,6 +132,7 @@ public class Evaluator {
             for (int i = 0; i < Math.min(k, relevant.size()); i++) idcg += 1 / log2(i + 2);
             sp += (double) h / k;
             sr += (double) h / relevant.size();
+            sf += f1((double) h / k, (double) h / relevant.size());
             sn += idcg == 0 ? 0 : dcg / idcg;
         }
         // RMSE / MAE
@@ -148,19 +150,24 @@ public class Evaluator {
         double ms = nanos / 1e6 / Math.max(1, testByUser.size());
         double[] raw = {sp / users, sr / users, sn / users,
                 predicts && n > 0 ? Math.sqrt(se / n) : Double.NaN, predicts && n > 0 ? ae / n : Double.NaN,
-                ms, (double) recommended.size() / full.titles().size()};
+                ms, (double) recommended.size() / full.titles().size(), sf / users};
         BusinessMetrics b = new BusinessMetrics(r.name(), raw[0], ms, hits == 0 ? 0 : satisfaction / hits,
                 minutes / Math.max(1, testByUser.size()), hits == 0 ? 0 : (double) completed / hits, hits);
         return new Eval(raw, b);
     }
 
     private static ModelMetrics aggregate(String name, List<double[]> rows) {
-        double[] mean = new double[7], std = new double[7];
-        for (double[] r : rows) for (int i = 0; i < 7; i++) mean[i] += r[i] / rows.size();
-        for (double[] r : rows) for (int i = 0; i < 3; i++) std[i] += Math.pow(r[i] - mean[i], 2) / rows.size();
+        double[] mean = new double[8], std = new double[8];
+        for (double[] r : rows) for (int i = 0; i < 8; i++) mean[i] += r[i] / rows.size();
+        for (double[] r : rows) for (int i : new int[]{0, 1, 2, 7}) std[i] += Math.pow(r[i] - mean[i], 2) / rows.size();
         return new ModelMetrics(name, mean[0], mean[1], mean[2],
                 Double.isNaN(mean[3]) ? null : mean[3], Double.isNaN(mean[4]) ? null : mean[4],
-                Math.sqrt(std[0]), Math.sqrt(std[1]), Math.sqrt(std[2]), mean[5], mean[6]);
+                Math.sqrt(std[0]), Math.sqrt(std[1]), Math.sqrt(std[2]), mean[5], mean[6], mean[7], Math.sqrt(std[7]));
+    }
+
+    /** Media armonica de precision y recall; 0 si ambas son 0. */
+    public static double f1(double precision, double recall) {
+        return precision + recall == 0 ? 0 : 2 * precision * recall / (precision + recall);
     }
 
     private static double log2(double x) { return Math.log(x) / Math.log(2); }
