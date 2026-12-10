@@ -1,6 +1,8 @@
 # Pruebas y evidencias
 
-## Pruebas automáticas (15)
+Informe completo con resultados, cobertura por área y limitaciones: [`resultados/informe-pruebas.md`](resultados/informe-pruebas.md).
+
+## Pruebas automáticas (25)
 
 ```bash
 ./mvnw test        # Windows: mvnw.cmd test
@@ -8,14 +10,28 @@
 
 | Clase | Qué comprueba |
 |---|---|
-| `recommendation-engine/.../EngineTest` (9) | Dataset reproducible e ida y vuelta CSV; ningún modelo recomienda lo ya visto y el ranking está ordenado; la puntuación híbrida es la suma de sus componentes; el CART propio aprende una regla simple y respeta la profundidad máxima; recursión de la taxonomía y de las listas jerárquicas (con límite de profundidad); el asistente resuelve los ejemplos de la especificación |
-| `backend/.../ApiTest` (6) | Inicio personalizado, filtros del catálogo, asistente, registro de reproducción + historial + explicación, validación de la encuesta y 404 de usuario inexistente. Usa H2 (fuerza el respaldo con una URL de PostgreSQL inválida) |
+| `recommendation-engine/.../EngineTest` (10) | Dataset reproducible e ida y vuelta CSV; ningún modelo recomienda lo ya visto y el ranking está ordenado; la puntuación híbrida es la suma de sus componentes; el CART propio aprende una regla simple y respeta la profundidad máxima; recursión de la taxonomía y de las listas jerárquicas (con límite de profundidad); el asistente resuelve los ejemplos de la especificación; F1 como media armónica |
+| `backend/.../ApiTest` (8) | Inicio personalizado, filtros del catálogo, asistente, registro de reproducción + historial + explicación, validación de la encuesta, 404 de usuario inexistente, separación de cuentas y regresión del salto de autorización con rutas `;x` o letras codificadas |
+| `backend/.../AdminApiTest` (7) | Registro de clientes y sus validaciones; alta y edición de títulos con su carpeta e `informacion.json`; capítulos; subida validada de imágenes y vídeos y entrega con URL firmada y Range; escaneo de carpetas; ficha de producción; roles y cierre de sesiones |
+
+Las pruebas de la API usan H2 (fuerzan el respaldo con una URL de PostgreSQL inválida) y la carpeta `target/test-media`.
+
+## Recorrido de extremo a extremo
+
+Con el backend en marcha:
+
+```bash
+node tests/e2e/e2e.mjs http://localhost:8080 <contraseña admin> <ruta a un .mp4> <carpeta STREAMFLIX>
+```
+
+Registra un cliente, crea un título con un capítulo, sube un vídeo real, lo reproduce por URL firmada (con Range)
+y comprueba la carpeta generada. Crea datos reales en esa base de datos: úsalo en una instancia de prueba.
 
 ## Evidencias de evaluación
 
 - [`resultados/evaluacion.md`](resultados/evaluacion.md): informe generado por el motor (validación cruzada de 5
-  particiones, separación cronológica, sistema anterior frente al propuesto, ajuste de pesos, CART frente a
-  Smile y reglas del árbol). Para regenerarlo:
+  particiones, separación cronológica, Precision, Recall, F1, NDCG, RMSE y MAE, sistema anterior frente al propuesto,
+  ajuste de pesos, CART frente a Smile y reglas del árbol). Para regenerarlo:
   `./mvnw -pl recommendation-engine exec:java -Dexec.args="datasets tests/resultados"`
 - La sección **Evidencias** de la interfaz muestra los mismos resultados con gráficos, el árbol interactivo y
   la encuesta de satisfacción, cuyas respuestas se guardan en la base de datos.
