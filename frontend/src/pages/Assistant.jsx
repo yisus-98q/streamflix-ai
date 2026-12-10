@@ -21,6 +21,7 @@ const UNDERSTOOD = {
   titulo: (v) => 'Sobre: ' + v,
   continuaConversacion: (v) => v ? 'Sigue lo anterior' : null,
   expresiones: (v) => 'Jerga: ' + v.join(' · '),
+  corregido: (v) => 'Corregí: ' + v,
   generoAprendido: (v) => `Aprendido: ${v.genero} (${pct(v.probabilidad)}, por «${v.palabras.join(', ')}»)`,
 }
 const MAX_REC_MS = 15000 // grabacion maxima por turno

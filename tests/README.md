@@ -37,6 +37,12 @@ Envía una frase grabada (`fixtures/frase-terror.wav`, voz sintética local) por
 para recomendar y sigue la conversación: jerga peruana, «otra» sin repetir, ficha de «la primera», «¿y quién la dirige?»,
 sin spoilers, género aprendido por el modelo de Python, análisis de gustos y despedida. Solo lee: no cambia datos.
 
+Robustez y seguridad del asistente (solo lee):
+
+```bash
+node tests/e2e/robustez.mjs http://localhost:8080 <usuario> <contraseña>
+```
+
 ## Evidencias de evaluación
 
 - [`resultados/evaluacion.md`](resultados/evaluacion.md): informe generado por el motor (validación cruzada de 5

@@ -195,6 +195,26 @@ class EngineTest {
         assertTrue(model.predict("quiero ver algo").isEmpty(), "sin palabras con genero no debe adivinar");
     }
 
+    /** PCI fase 7: defectos hallados en la validacion (faltas de ortografia y titulos fuera del catalogo). */
+    @Test
+    void assistantToleratesTyposAndMissingTitles() {
+        Map<String, String> typos = Map.of("recomiendame una pelicula de terorr", "Terror", "algo de suspenzo", "Suspenso",
+                "una comedai", "Comedia", "un documentla", "Documental", "una de action", "Acción", "algo de fantasmas", "Terror");
+        typos.forEach((phrase, genre) -> {
+            @SuppressWarnings("unchecked")
+            var g = (Collection<String>) new AssistantEngine(store, models).reply(1, phrase).understood().get("generos");
+            assertEquals(List.of(genre), List.copyOf(g), phrase);
+        });
+        for (String word : List.of("especial", "gracias", "despacio", "error", "medio", "trama", "comida", "justo", "honor", "documento"))
+            assertNull(AssistantEngine.typoGenre(word), word + " no es una falta de ortografia");
+
+        var r = new AssistantEngine(store, models).reply(1, "¿de qué trata Titanic?");
+        assertEquals("ficha", r.intent());
+        assertTrue(r.message().startsWith("No tengo \"Titanic\""), r.message());
+        r = new AssistantEngine(store, models).reply(1, "¿de qué trata la primera?");
+        assertTrue(r.message().startsWith("¿De qué título"), "sin lista previa pregunta: " + r.message());
+    }
+
     /** PCI fase 4: ficha de un titulo, referencias ("la segunda", "quien la dirige"), spoilers y escenas. */
     @Test
     void assistantAnswersAboutTitles() {

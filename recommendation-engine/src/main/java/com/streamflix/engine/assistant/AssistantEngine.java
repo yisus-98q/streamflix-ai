@@ -31,7 +31,7 @@ public class AssistantEngine {
     static {
         put("Ciencia ficción", "ciencia ficcion", "sci-fi", "scifi", "espacial", "espacio", "futurista", "astronauta");
         put("Suspenso", "suspenso", "suspense", "thriller", "intriga", "misterio");
-        put("Terror", "terror", "miedo", "horror", "asustar", "susto");
+        put("Terror", "terror", "miedo", "horror", "asustar", "susto", "fantasma");
         put("Comedia", "comedia", "reir", "divertid", "gracios", "humor");
         put("Romance", "romance", "romantic", "amor", "enamora");
         put("Acción", "accion", "adrenalina", "pelea");
@@ -72,7 +72,10 @@ public class AssistantEngine {
             + "es buena|que tal es)\\b");
     private static final Pattern SPOILER = Pattern.compile("\\b(como (termina|acaba)|el final|final de|desenlace|quien muere|spoilers?|que pasa al final)\\b");
     private static final Pattern SCENES = Pattern.compile("\\b(escenas?|momentos mas)\\b");
-    private static final List<String> ORDINALS = List.of("primera", "segunda", "tercera", "cuarta", "quinta", "sexta");
+    /** Nombre que sigue a la pregunta ("de que trata Titanic"), para decir que no esta en vez de no entender. */
+    private static final Pattern MISSING_TITLE = Pattern.compile(
+            "\\b(?:de que (?:trata|va)|sinopsis de|hablame de|cuentame de|como (?:termina|acaba)|quien dirige|cuanto dura|vale la pena)\\s+([a-z0-9][a-z0-9 ]{1,60})$");
+    private static final List<String> ORDINALS =List.of("primera", "segunda", "tercera", "cuarta", "quinta", "sexta");
 
     /** Mensajes que continuan la peticion anterior ("otra", "mas corta", "y de terror?", "ya la vi"). */
     private static final Pattern FOLLOW_UP = Pattern.compile(
@@ -137,6 +140,13 @@ public class AssistantEngine {
             Title about = resolveTitle(userId, q, !asksScenes);
             if (about == null) about = findTitle(raw);
             if (about != null) return titleSheet(user, about, q, asksSpoiler, asksScenes, understood);
+            Matcher named = MISSING_TITLE.matcher(raw);
+            if (!asksScenes && named.find() && !named.group(1).matches("(la|el|esa|ese|esta|este|eso|esto|ella|lo|ver|verla|verlo)( .*)?")) {
+                String name = named.group(1).trim();
+                understood.put("titulo", name + " (no está en el catálogo)");
+                return new Reply("ficha", "No tengo \"" + cap(name) + "\" en el catálogo de demostración, así que no puedo contarte "
+                        + "de qué trata. Si quieres, te busco algo parecido: dime \"algo parecido a " + name + "\".", List.of(), Map.of(), understood);
+            }
             if (!asksScenes && !q.matches(".*\\b(recomienda|recomiendame|quiero|busca|dame|pasame)\\b.*"))
                 return new Reply("ficha", "¿De qué título me hablas? Dime el nombre, por ejemplo \"¿de qué trata El Peso de Nadie?\", "
                         + "o pregúntame por uno de los que te mostré: \"¿de qué trata la primera?\".", List.of(), Map.of(), understood);
@@ -145,6 +155,11 @@ public class AssistantEngine {
         // --- filtros
         Set<String> genres = new LinkedHashSet<>();
         GENRE_WORDS.forEach((w, g) -> { if (q.contains(w)) genres.add(g); });
+        // PCI fase 7: faltas de ortografia o de la voz a texto ("terorr", "suspenzo")
+        if (genres.isEmpty()) for (String w : q.split(" ")) {
+            String hit = typoGenre(w);
+            if (hit != null) { genres.add(GENRE_WORDS.get(hit)); understood.put("corregido", w + " → " + hit); break; }
+        }
         // PCI fase 5: si las reglas no reconocen genero, lo intenta el modelo aprendido (entrenado en Python)
         if (genres.isEmpty()) LearnedGenres.model().predict(text).ifPresent(p -> {
             genres.add(p.genre());
@@ -403,6 +418,38 @@ public class AssistantEngine {
         memory.put(user.id(), new Context(new LinkedHashSet<>(), null, null, null, null, null, t.id(), null,
                 new LinkedHashSet<>(Set.of(t.id())), prev == null ? List.of() : prev.last(), t.id()));
         return new Reply(intent, m.toString().trim(), List.of(Scored.of(t.id(), 1, null)), Map.of(), understood);
+    }
+
+    /**
+     * Palabra clave de genero a 1 error de distancia (cambio, falta, sobra o dos letras cruzadas). Estricto a proposito:
+     * misma primera letra y claves de 6+ letras, para no confundir palabras comunes ("despacio" no es "espacio").
+     */
+    public static String typoGenre(String w) {
+        if (w.length() < 5 || NOT_TYPOS.contains(w)) return null;
+        for (String k : GENRE_WORDS.keySet()) {
+            if (k.length() < 6 || k.contains(" ") || k.charAt(0) != w.charAt(0)) continue;
+            for (int len = k.length() - 1; len <= k.length() + 1; len++)
+                if (len <= w.length() && osa(w.substring(0, len), k) <= 1) return k;
+        }
+        return null;
+    }
+
+    /** Palabras reales a 1 letra de una clave de genero ("especial" ~ "espacial", "gracias" ~ "gracios"). */
+    private static final Set<String> NOT_TYPOS = Set.of("especial", "especiales", "gracias");
+
+    /** Distancia de edicion con transposiciones (optimal string alignment). */
+    static int osa(String a, String b) {
+        int[][] d = new int[a.length() + 1][b.length() + 1];
+        for (int i = 0; i <= a.length(); i++) d[i][0] = i;
+        for (int j = 0; j <= b.length(); j++) d[0][j] = j;
+        for (int i = 1; i <= a.length(); i++)
+            for (int j = 1; j <= b.length(); j++) {
+                int c = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                d[i][j] = Math.min(Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1), d[i - 1][j - 1] + c);
+                if (i > 1 && j > 1 && a.charAt(i - 1) == b.charAt(j - 2) && a.charAt(i - 2) == b.charAt(j - 1))
+                    d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+        return d[a.length()][b.length()];
     }
 
     /** Busca un titulo del catalogo cuyo nombre aparezca en el texto (coincidencia sin acentos). */

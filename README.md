@@ -178,6 +178,7 @@ Informe completo, con validación cruzada de 5 particiones, comparación con el 
 
 - [Arquitectura y API](documentation/arquitectura.md)
 - [Diccionario de datos: tipos de datos y tablas](documentation/datos.md)
+- [Validación final: resultados, rendimiento, robustez, trazabilidad y lista para la exposición](tests/resultados/validacion-final.md)
 - Patrones y correlaciones: sección final de [evaluacion.md](tests/resultados/evaluacion.md) (`python tests/analisis/correlaciones.py`)
 - [Algoritmos: colaborativo, contenido, híbrido, árbol de decisión, recursividad y validación](documentation/algoritmos.md)
 - [Infraestructura y costos](documentation/infraestructura-costos.md)
