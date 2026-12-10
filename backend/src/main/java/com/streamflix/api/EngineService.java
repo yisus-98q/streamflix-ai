@@ -34,8 +34,9 @@ public class EngineService {
 
     private final Repository repo;
     private final DataStore store;
-    private final Models models;
-    private final AssistantEngine assistant;
+    // se reconstruyen al cambiar el catalogo (contenido y popularidad precalculan por titulo)
+    private volatile Models models;
+    private volatile AssistantEngine assistant;
     private volatile Evaluator.Report report;
     private volatile boolean evaluating;
     private final boolean evaluateOnStartup;
@@ -134,6 +135,29 @@ public class EngineService {
         repo.updateUser(nu);
         store.updateUser(nu);
         return nu;
+    }
+
+    /** Crea (id == null) o reemplaza un titulo: BD, memoria y modelos. Devuelve el titulo guardado. */
+    public synchronized Title saveTitle(Integer id, java.util.function.IntFunction<Title> build) {
+        boolean isNew = id == null;
+        if (!isNew) requireTitle(id);
+        int tid = isNew ? store.titles().stream().mapToInt(Title::id).max().orElse(0) + 1 : id;
+        Title t = build.apply(tid);
+        if (isNew) repo.insertTitle(t); else repo.updateTitle(t);
+        store.putTitle(t);
+        Models m = Models.build(store, HybridRecommender.Weights.DEFAULT);
+        assistant = new AssistantEngine(store, m);
+        models = m;
+        return t;
+    }
+
+    /** Alta de un cliente nuevo (sin historial): BD y memoria. */
+    public synchronized User addUser(String name, int age, List<String> genres, boolean prefersRecent, String duration) {
+        int id = store.users().stream().mapToInt(User::id).max().orElse(0) + 1;
+        User u = new User(id, name, age, genres, prefersRecent, duration);
+        repo.insertUser(u);
+        store.updateUser(u);
+        return u;
     }
 
     public User requireUser(int id) {

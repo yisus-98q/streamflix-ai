@@ -16,8 +16,11 @@ import java.util.*;
 public class CatalogController {
     private final EngineService engine;
     private final Cards cards;
+    private final MediaLibrary media;
 
-    public CatalogController(EngineService engine, Cards cards) { this.engine = engine; this.cards = cards; }
+    public CatalogController(EngineService engine, Cards cards, MediaLibrary media) {
+        this.engine = engine; this.cards = cards; this.media = media;
+    }
 
     /** Catalogo con filtros y buscador inteligente (titulo, genero, director, actores, temas; sin acentos). */
     @GetMapping("/titles")
@@ -84,6 +87,8 @@ public class CatalogController {
         out.put("genrePath", GenreTaxonomy.pathTo(GenreTaxonomy.ROOT, t.subgenre(), 0));
         long views = s.allInteractions().stream().filter(i -> i.titleId() == id).count();
         out.put("views", views);
+        out.put("episodes", media.episodes(id));
+        out.put("media", media.assets(id));
         return out;
     }
 

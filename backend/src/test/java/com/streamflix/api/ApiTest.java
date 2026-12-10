@@ -16,7 +16,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Pruebas de la API con H2 (URL de PostgreSQL invalida a proposito para forzar el respaldo). */
 @SpringBootTest(properties = {"streamflix.db.url=jdbc:postgresql://localhost:1/none", "streamflix.evaluate-on-startup=false",
-        "streamflix.datasets-dir=target/test-datasets", "streamflix.admin-password=admin-test", "streamflix.demo-password=demo-test"})
+        "streamflix.datasets-dir=target/test-datasets", "streamflix.admin-password=admin-test", "streamflix.demo-password=demo-test",
+        "streamflix.media-dir=target/test-media"})
 @AutoConfigureMockMvc
 class ApiTest {
     @Autowired MockMvc mvc;

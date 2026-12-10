@@ -57,6 +57,38 @@ public class AuthService {
         return token;
     }
 
+    public static class Conflict extends RuntimeException {
+        public Conflict(String m) { super(m); }
+    }
+
+    /** Crea la cuenta de un cliente (rol USUARIO) ya vinculada a su perfil. El llamador valida los datos. */
+    public void createClientAccount(String username, String password, int userId) {
+        if (exists(username)) throw new Conflict("Ese nombre de usuario ya existe");
+        jdbc.update("INSERT INTO accounts VALUES (?,?,?,?)", username, hash(password), USER, userId);
+    }
+
+    public boolean exists(String username) {
+        return Objects.requireNonNullElse(jdbc.queryForObject("SELECT COUNT(*) FROM accounts WHERE username=?", Integer.class, username), 0) > 0;
+    }
+
+    /** Cuentas con su rol y el nombre del perfil (nunca el hash). */
+    public List<Map<String, Object>> accounts() {
+        return jdbc.queryForList("SELECT a.username, a.role, a.user_id AS \"userId\", u.name FROM accounts a "
+                + "LEFT JOIN users u ON u.id = a.user_id ORDER BY a.role, a.username");
+    }
+
+    /** Cambia el rol y cierra las sesiones abiertas de esa cuenta para que el cambio aplique de inmediato. */
+    public synchronized void setRole(String actor, String username, String role) {
+        if (!ADMIN.equals(role) && !USER.equals(role)) throw new IllegalArgumentException("Rol no válido: usa ADMIN o USUARIO");
+        if (username.equals(actor)) throw new IllegalArgumentException("No puedes cambiar tu propio rol");
+        var rows = jdbc.queryForList("SELECT role, user_id FROM accounts WHERE username=?", username);
+        if (rows.isEmpty()) throw new EngineService.NotFound("La cuenta " + username + " no existe");
+        if (USER.equals(role) && rows.get(0).get("user_id") == null)
+            throw new IllegalArgumentException("Esta cuenta no tiene perfil de cliente; no puede ser USUARIO");
+        jdbc.update("UPDATE accounts SET role=? WHERE username=?", role, username);
+        sessions.values().removeIf(s -> s.username().equals(username));
+    }
+
     public Session session(String token) { return token == null ? null : sessions.get(token); }
 
     public void logout(String token) { if (token != null) sessions.remove(token); }

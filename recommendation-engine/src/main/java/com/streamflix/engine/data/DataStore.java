@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -19,8 +20,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * {@link #version()} cambia en cada escritura para que los modelos sepan cuando recalcular.
  */
 public class DataStore {
-    private final Map<Integer, Title> titles = new LinkedHashMap<>();
-    private final Map<Integer, User> users = new LinkedHashMap<>();
+    // ordenados por id y seguros ante lecturas concurrentes: el backend agrega titulos y usuarios en caliente
+    private final Map<Integer, Title> titles = new ConcurrentSkipListMap<>();
+    private final Map<Integer, User> users = new ConcurrentSkipListMap<>();
     private final Map<Integer, Map<Integer, Interaction>> byUser = new ConcurrentHashMap<>();
     private final AtomicLong version = new AtomicLong();
 
@@ -45,8 +47,15 @@ public class DataStore {
         version.incrementAndGet();
     }
 
+    /** Inserta o reemplaza un usuario. */
     public synchronized void updateUser(User u) {
         users.put(u.id(), u);
+        version.incrementAndGet();
+    }
+
+    /** Inserta o reemplaza un titulo. Los modelos que precalculan por titulo deben reconstruirse despues. */
+    public synchronized void putTitle(Title t) {
+        titles.put(t.id(), t);
         version.incrementAndGet();
     }
 

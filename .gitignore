@@ -3,3 +3,4 @@ node_modules/
 frontend/dist/
 *.log
 .mvn/maven.config
+STREAMFLIX/

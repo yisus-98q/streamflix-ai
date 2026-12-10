@@ -54,6 +54,24 @@ public class Repository {
         if (n == 0) jdbc.update("INSERT INTO interactions VALUES (?,?,?,?,?,?,?,?)", row(i));
     }
 
+    public void insertTitle(Title t) {
+        jdbc.update("INSERT INTO titles VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", t.id(), t.title(), t.type(), String.join("|", t.genres()),
+                t.subgenre(), t.year(), t.durationMin(), t.episodes(), t.director(), String.join("|", t.actors()), t.rating(),
+                t.description(), String.join("|", t.keywords()));
+    }
+
+    public void updateTitle(Title t) {
+        jdbc.update("UPDATE titles SET title=?, title_type=?, genres=?, subgenre=?, release_year=?, duration_min=?, episodes=?, "
+                        + "director=?, actors=?, rating=?, description=?, keywords=? WHERE id=?", t.title(), t.type(),
+                String.join("|", t.genres()), t.subgenre(), t.year(), t.durationMin(), t.episodes(), t.director(),
+                String.join("|", t.actors()), t.rating(), t.description(), String.join("|", t.keywords()), t.id());
+    }
+
+    public void insertUser(User u) {
+        jdbc.update("INSERT INTO users VALUES (?,?,?,?,?,?)", u.id(), u.name(), u.age(), String.join("|", u.favoriteGenres()),
+                u.prefersRecent(), u.preferredDuration());
+    }
+
     public void updateUser(User u) {
         jdbc.update("UPDATE users SET favorite_genres=?, prefers_recent=?, preferred_duration=? WHERE id=?",
                 String.join("|", u.favoriteGenres()), u.prefersRecent(), u.preferredDuration(), u.id());
