@@ -89,3 +89,14 @@ CREATE TABLE IF NOT EXISTS media_assets (
     created_at   TIMESTAMP NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_media_title ON media_assets(title_id);
+
+-- Ficha de produccion con IA (Fase 8): contexto creativo y pasos completados del checklist.
+CREATE TABLE IF NOT EXISTS production_sheets (
+    title_id     INTEGER PRIMARY KEY REFERENCES titles(id),
+    context      VARCHAR(2000),
+    characters   VARCHAR(2000),
+    settings     VARCHAR(2000),
+    visual_style VARCHAR(1000),
+    done         VARCHAR(400) NOT NULL,                -- claves del checklist completadas, separadas por '|'
+    updated_at   TIMESTAMP NOT NULL
+);

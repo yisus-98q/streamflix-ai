@@ -18,9 +18,10 @@ public class AdminController {
     private final EngineService engine;
     private final MediaLibrary media;
     private final AuthService auth;
+    private final ProductionSheets sheets;
 
-    public AdminController(EngineService engine, MediaLibrary media, AuthService auth) {
-        this.engine = engine; this.media = media; this.auth = auth;
+    public AdminController(EngineService engine, MediaLibrary media, AuthService auth, ProductionSheets sheets) {
+        this.engine = engine; this.media = media; this.auth = auth; this.sheets = sheets;
     }
 
     public record TitleRequest(String title, String type, List<String> genres, String subgenre, Integer year, Integer durationMin,
@@ -103,6 +104,19 @@ public class AdminController {
         Title t = engine.requireTitle(id);
         media.syncFolder(t);
         return media.scan(t);
+    }
+
+    @GetMapping("/titles/{id}/production")
+    public Map<String, Object> production(@PathVariable int id) {
+        Title t = engine.requireTitle(id);
+        return sheets.get(t, media.assets(id));
+    }
+
+    @PutMapping("/titles/{id}/production")
+    public Map<String, Object> saveProduction(@PathVariable int id, @RequestBody ProductionSheets.SheetRequest r) {
+        Title t = engine.requireTitle(id);
+        sheets.save(t, r);
+        return sheets.get(t, media.assets(id));
     }
 
     @GetMapping("/accounts")

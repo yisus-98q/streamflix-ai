@@ -173,6 +173,31 @@ class AdminApiTest {
     }
 
     @Test
+    void productionSheetStoresContextChecklistAndBuildsCoverPrompt() throws Exception {
+        String admin = admin();
+        int id = createTitle(admin, "Ficha Produccion Prueba");
+        String base = "/api/admin/titles/" + id + "/production";
+        mvc.perform(get(base).header("Authorization", admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.checklist.length()").value(8)).andExpect(jsonPath("$.checklist[0].done").value(false));
+
+        mvc.perform(put(base).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"context":"Año 2190, la Tierra es inhabitable","characters":"Capitana Ruiz; androide Tomo",
+                         "settings":"Nave generacional; planeta helado","visualStyle":"Ciencia ficción realista, luz fría",
+                         "done":["PROMPT_PORTADA","ORGANIZAR_ARCHIVOS"]}"""))
+                .andExpect(status().isOk());
+        mvc.perform(get(base).header("Authorization", admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.sheet.characters").value("Capitana Ruiz; androide Tomo"))
+                .andExpect(jsonPath("$.checklist[?(@.key=='PROMPT_PORTADA')].done").value(true))
+                .andExpect(jsonPath("$.checklist[?(@.key=='PUBLICAR')].done").value(false))
+                .andExpect(jsonPath("$.coverPrompt").value(org.hamcrest.Matchers.containsString("Ficha Produccion Prueba")))
+                .andExpect(jsonPath("$.coverPrompt").value(org.hamcrest.Matchers.containsString("luz fría")));
+
+        mvc.perform(put(base).header("Authorization", admin).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"done\":[\"INVENTADO\"]}")).andExpect(status().isBadRequest());
+        mvc.perform(get(base).header("Authorization", login("usuario1", "demo-test"))).andExpect(status().isForbidden());
+    }
+
+    @Test
     void adminManagesRolesAndChangeRevokesSessions() throws Exception {
         String admin = admin();
         mvc.perform(get("/api/admin/accounts").header("Authorization", admin)).andExpect(status().isOk())

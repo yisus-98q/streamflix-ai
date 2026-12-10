@@ -61,6 +61,7 @@ function Catalog() {
       <div className="admin-detail">
         <TitleForm key={selected ?? 'nuevo'} id={selected} taxonomy={taxonomy} onSaved={saved} />
         {selected && <MediaPanel key={'m' + selected} id={selected} />}
+        {selected && <ProductionPanel key={'p' + selected} id={selected} />}
       </div>
     </div>
   )
@@ -197,6 +198,60 @@ function MediaPanel({ id }) {
         </tbody>
       </table>
     </div>
+  )
+}
+
+// Ficha de produccion con IA: contexto creativo, checklist y prompt de portada generado con plantilla (sin llamar a una IA)
+function ProductionPanel({ id }) {
+  const { notify } = useContext(AppContext)
+  const [d, setD] = useState(null)
+  const [f, setF] = useState({ context: '', characters: '', settings: '', visualStyle: '' })
+  const [done, setDone] = useState([])
+  const [error, setError] = useState(null)
+  const apply = (r) => {
+    setD(r)
+    setF({ context: r.sheet.context || '', characters: r.sheet.characters || '', settings: r.sheet.settings || '', visualStyle: r.sheet.visualStyle || '' })
+    setDone(r.checklist.filter((c) => c.done).map((c) => c.key))
+  }
+  useEffect(() => { api.production(id).then(apply).catch((e) => setError(e.message)) }, [id])
+  const save = async (e) => {
+    e?.preventDefault()
+    setError(null)
+    try { apply(await api.saveProduction(id, { ...f, done })); notify('Ficha de producción guardada') } catch (x) { setError(x.message) }
+  }
+  const copy = async () => { await navigator.clipboard.writeText(d.coverPrompt); notify('Prompt copiado. Pégalo en ChatGPT.') }
+  if (!d) return error ? <p className="login-error">{error}</p> : <div className="loader" />
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const resources = Object.entries(d.resources).map(([k, n]) => `${n} ${KIND_LABEL[k] || k}`).join(' · ') || 'ninguno todavía'
+  return (
+    <form className="glass admin-form" onSubmit={save}>
+      <h2>Ficha de producción con IA</h2>
+      <div className="form-grid">
+        <label className="wide">Contexto<textarea rows="2" value={f.context} onChange={set('context')} maxLength={2000} /></label>
+        <label>Personajes<textarea rows="3" value={f.characters} onChange={set('characters')} maxLength={2000} /></label>
+        <label>Escenarios<textarea rows="3" value={f.settings} onChange={set('settings')} maxLength={2000} /></label>
+        <label className="wide">Estilo visual<input value={f.visualStyle} onChange={set('visualStyle')} maxLength={1000} /></label>
+      </div>
+      <fieldset>
+        <legend>Checklist ({done.length}/{d.checklist.length})</legend>
+        <ul className="checklist">
+          {d.checklist.map((c) => (
+            <li key={c.key}><label className="check">
+              <input type="checkbox" checked={done.includes(c.key)} onChange={() => setDone(done.includes(c.key) ? done.filter((k) => k !== c.key) : [...done, c.key])} />
+              {c.label}
+            </label></li>
+          ))}
+        </ul>
+      </fieldset>
+      <p className="tiny muted">Recursos asociados a este título: {resources}. Súbelos o escanea la carpeta en el panel de multimedia.</p>
+      <div className="prompt-box">
+        <div className="inline-form"><b>Prompt de portada</b><button type="button" className="btn ghost" onClick={copy}>Copiar</button></div>
+        <p className="tiny">{d.coverPrompt}</p>
+        <p className="tiny muted">Se arma con los datos guardados: guarda la ficha para actualizarlo.</p>
+      </div>
+      {error && <p className="login-error" role="alert">{error}</p>}
+      <button className="btn primary">Guardar ficha</button>
+    </form>
   )
 }
 
