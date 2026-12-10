@@ -3,7 +3,7 @@ import { AppContext } from '../App.jsx'
 import { api } from '../api.js'
 import Sphere from '../components/Sphere.jsx'
 import TitleCard from '../components/TitleCard.jsx'
-import { pickVoice, speak, stopSpeaking, voiceAvailable } from '../voice.js'
+import { speak, stopSpeaking, voiceAvailable } from '../voice.js'
 
 const EXAMPLES = ['Recomiéndame una película de ciencia ficción', 'Quiero ver algo parecido a Interstellar', 'Recomiéndame una película de suspenso para esta noche',
   '¿Qué película se adapta a mis gustos?', 'Recomiéndame algo que todavía no haya visto', 'Analiza mis gustos', 'Una serie de comedia reciente']
@@ -16,16 +16,10 @@ export default function Assistant() {
   const [state, setState] = useState('idle')
   const [typed, setTyped] = useState(0)
   const endRef = useRef(null)
-  const [voiceOn, setVoiceOn] = useState(() => localStorage.getItem('sf-voice') !== 'off')
-  const [, setVoicesLoaded] = useState(0) // las voces cargan tarde: re-renderiza al llegar
-  const voiceName = voiceAvailable ? pickVoice()?.name : null
-  useEffect(() => {
-    if (!voiceAvailable) return
-    const on = () => setVoicesLoaded((n) => n + 1)
-    speechSynthesis.addEventListener('voiceschanged', on)
-    return () => { speechSynthesis.removeEventListener('voiceschanged', on); stopSpeaking() }
-  }, [])
-  const toggleVoice = () => { if (voiceOn) stopSpeaking(); localStorage.setItem('sf-voice', voiceOn ? 'off' : 'on'); setVoiceOn(!voiceOn) }
+  // Sonido: lee las respuestas con la voz del sistema; se recuerda la eleccion (clave previa sf-voice)
+  const [soundOn, setSoundOn] = useState(() => localStorage.getItem('sf-voice') !== 'off')
+  useEffect(() => stopSpeaking, [])
+  const toggleSound = () => { if (soundOn) stopSpeaking(); localStorage.setItem('sf-voice', soundOn ? 'off' : 'on'); setSoundOn(!soundOn) }
   const name = users.find((u) => u.id === userId)?.name?.split(' ')[0] ?? ''
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs])
@@ -44,7 +38,7 @@ export default function Assistant() {
     try {
       const [r] = await Promise.all([api.chat(userId, message), new Promise((ok) => setTimeout(ok, 700))])
       setState('responding')
-      const spoken = voiceOn ? speak(r.message) : Promise.resolve() // la esfera sigue "respondiendo" mientras habla
+      const spoken = soundOn ? speak(r.message) : Promise.resolve() // la esfera sigue "respondiendo" mientras habla
       // el texto aparece progresivamente mientras la esfera "habla"
       const id = Date.now()
       setMsgs((m) => [...m, { from: 'ai', id, text: '', full: r.message, data: r }])
@@ -64,27 +58,31 @@ export default function Assistant() {
 
   return (
     <div className="assistant">
-      <div className="assistant-stage">
+      <header className="assistant-head">
         <div className={'sphere-wrap state-' + state}>
-          <Sphere size={Math.min(340, window.innerWidth - 60)} state={state} energy={state === 'listening' ? Math.min(1, typed / 30) : 0} />
+          <Sphere size={64} state={state} energy={state === 'listening' ? Math.min(1, typed / 30) : 0} />
         </div>
-        <div className="state-pill glass" aria-live="polite"><span className={'state-dot ' + state} /> {STATE_LABEL[state]}</div>
-        {voiceAvailable && (
-          <div>
-            <button className="chip-btn" onClick={toggleVoice} aria-pressed={voiceOn}>{voiceOn ? '🔊 Voz activada' : '🔇 Voz desactivada'}</button>
-            {voiceOn && voiceName && <p className="tiny muted">Voz: {voiceName}</p>}
-          </div>
-        )}
-        <h1>StreamFlix AI DJ</h1>
-        <p className="muted">Hola{name && `, ${name}`}. Pídeme lo que te apetece ver y consultaré el motor de recomendaciones con tu historial real del catálogo de prueba.</p>
-        <p className="tiny muted">Motor conversacional local de demostración · preparado para conectar un modelo de lenguaje externo</p>
-      </div>
+        <div className="assistant-greet">
+          <h1>Bienvenido{name && `, ${name}`}</h1>
+          <p className="muted">¿En qué te podemos ayudar?</p>
+        </div>
+        <div className="assistant-tools">
+          <span className="state-pill glass" aria-live="polite" title="Motor conversacional local con tu historial del catálogo de prueba">
+            <span className={'state-dot ' + state} /> {STATE_LABEL[state]}
+          </span>
+          {voiceAvailable && (
+            <button className="chip-btn" onClick={toggleSound} aria-pressed={soundOn} title="Leer las respuestas en voz alta">
+              {soundOn ? '🔊 Sonido: activo' : '🔇 Sonido: inactivo'}
+            </button>
+          )}
+        </div>
+      </header>
 
       <div className="chat glass">
         <div className="chat-log" aria-live="polite">
           {msgs.length === 0 && (
-            <div className="examples">
-              {EXAMPLES.map((e) => <button key={e} className="chip-btn" onClick={() => send(e)}>{e}</button>)}
+            <div className="suggestions">
+              {EXAMPLES.map((e) => <button key={e} className="suggestion" onClick={() => send(e)}>{e}</button>)}
             </div>
           )}
           {msgs.map((m, i) => (

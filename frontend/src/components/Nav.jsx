@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import Sphere from './Sphere.jsx'
 
@@ -9,8 +9,15 @@ export default function Nav({ page }) {
   const { me, logout, users, userId, setUserId, go, theme, toggleTheme } = useContext(AppContext)
   const admin = me.role === 'ADMIN'
   const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  // publica el alto real de la barra en --nav-h para que las paginas a pantalla completa no desborden
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => document.documentElement.style.setProperty('--nav-h', Math.ceil(e.target.getBoundingClientRect().bottom) + 'px'))
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [])
   return (
-    <header className="nav glass">
+    <header className="nav glass" ref={ref}>
       <a className="brand" href="#/inicio" aria-label="StreamFlix AI, inicio">
         <span className="brand-mark" />Stream<b>Flix</b><em>AI</em>
       </a>
