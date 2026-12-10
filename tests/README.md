@@ -27,6 +27,16 @@ node tests/e2e/e2e.mjs http://localhost:8080 <contraseña admin> <ruta a un .mp4
 Registra un cliente, crea un título con un capítulo, sube un vídeo real, lo reproduce por URL firmada (con Range)
 y comprueba la carpeta generada. Crea datos reales en esa base de datos: úsalo en una instancia de prueba.
 
+Integración del asistente (PCI fases 1-5), con el backend y el servicio de voz en marcha:
+
+```bash
+node tests/e2e/asistente-e2e.mjs http://localhost:8080 <usuario> <contraseña>
+```
+
+Envía una frase grabada (`fixtures/frase-terror.wav`, voz sintética local) por el reconocimiento de voz, usa el texto
+para recomendar y sigue la conversación: jerga peruana, «otra» sin repetir, ficha de «la primera», «¿y quién la dirige?»,
+sin spoilers, género aprendido por el modelo de Python, análisis de gustos y despedida. Solo lee: no cambia datos.
+
 ## Evidencias de evaluación
 
 - [`resultados/evaluacion.md`](resultados/evaluacion.md): informe generado por el motor (validación cruzada de 5

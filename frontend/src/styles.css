@@ -198,6 +198,7 @@ code { background: var(--surface-tint); padding: 2px 6px; border-radius: 6px; }
 .tag { display: inline-block; padding: 2px 9px; border-radius: 8px; font-size: 0.75rem; background: var(--surface-tint); margin: 2px; color: var(--text-soft); }
 .tag.ALTO { background: var(--tag-hi); color: var(--tag-hi-text); }
 .tag.MEDIO { background: var(--tag-mid); color: var(--tag-mid-text); }
+.tag.learned { background: var(--tag-hi); color: var(--tag-hi-text); } /* genero que puso el modelo aprendido (PCI fase 5) */
 .tag.BAJO { background: var(--tag-lo); color: var(--tag-lo-text); }
 
 /* ---------- layout */

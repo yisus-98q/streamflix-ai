@@ -146,6 +146,12 @@ python learning/entrenar_generos.py   # muestra validación cruzada y prueba con
 
 En 35 frases nuevas, las reglas solas aciertan 6 y el sistema híbrido 30 (detalle en `tests/resultados/evaluacion.md`).
 
+**Integración (PCI fase 6).** Todo lo anterior funciona junto en la pantalla StreamFlix AI: lo que dictas pasa por
+la voz a texto, la jerga, las fichas y el modelo aprendido. Debajo de cada respuesta se ve lo que entendió el asistente
+(«Jerga: para chillar → drama», «Aprendido: Terror (52 %)», «Sobre: El Peso de Nadie»). El micrófono se desactiva con
+un aviso si el servicio de voz no está en marcha, y se vuelve a comprobar cada 20 s. Prueba de toda la cadena:
+`node tests/e2e/asistente-e2e.mjs http://localhost:8080 <usuario> <contraseña>`.
+
 Las **tarjetas y el destacado de Inicio** muestran la portada subida o, si no hay, el banner; sin ninguna de las dos se
 usa el póster generado.
 

@@ -52,6 +52,7 @@ export const api = {
   chat: (userId, message) => req('/assistant', { method: 'POST', body: { userId, message } }),
   // audio grabado (Blob webm/ogg): el navegador pone su Content-Type
   transcribe: (blob) => upload('/voice/transcribe', blob),
+  voiceStatus: () => req('/voice/status'),
   evaluation: () => req('/evaluation'),
   runEvaluation: () => req('/evaluation/run', { method: 'POST' }),
   tree: () => req('/decision-tree'),

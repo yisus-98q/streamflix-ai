@@ -5,7 +5,24 @@ import Sphere from '../components/Sphere.jsx'
 import TitleCard from '../components/TitleCard.jsx'
 import { speak, stopSpeaking, voiceAvailable } from '../voice.js'
 
-const EXAMPLES = ['Recomiéndame una película.', 'Quiero una historia emocionante.', '¿Qué película está siendo popular?', 'Cuéntame las escenas más emotivas.']
+const EXAMPLES = ['Recomiéndame una película.', 'Quiero una historia emocionante.', '¿Qué película está siendo popular?', 'Cuéntame las escenas más emotivas.',
+  '¿De qué trata El Peso de Nadie?', 'Pásame una peli pa chillar con mi jerma', 'Algo con una casa embrujada']
+
+// Lo que el asistente entendio, en palabras para el usuario (las claves vienen del motor)
+const pct = (x) => Math.round(x * 100) + ' %'
+const UNDERSTOOD = {
+  generos: (v) => v.length ? 'Géneros: ' + v.join(', ') : null,
+  formato: (v) => v === 'SERIE' ? 'Serie' : 'Película',
+  duracionMax: (v) => 'Hasta ' + v + ' min',
+  duracionMin: (v) => 'Desde ' + v + ' min',
+  desde: (v) => 'Desde ' + v,
+  hasta: (v) => 'Hasta ' + v,
+  parecidoA: (v) => 'Parecido a ' + v,
+  titulo: (v) => 'Sobre: ' + v,
+  continuaConversacion: (v) => v ? 'Sigue lo anterior' : null,
+  expresiones: (v) => 'Jerga: ' + v.join(' · '),
+  generoAprendido: (v) => `Aprendido: ${v.genero} (${pct(v.probabilidad)}, por «${v.palabras.join(', ')}»)`,
+}
 const MAX_REC_MS = 15000 // grabacion maxima por turno
 const micSupported = typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && 'MediaRecorder' in window
 const STATE_LABEL = { idle: 'En reposo', listening: 'Escuchando', thinking: 'Procesando', responding: 'Respondiendo', recommending: 'Recomendando', error: 'Error' }
@@ -38,6 +55,14 @@ export default function Assistant() {
   useEffect(() => stopSpeaking, [])
   // Microfono: graba con MediaRecorder, el backend lo pasa al servicio local de voz a texto
   const [recording, setRecording] = useState(false)
+  const [voiceUp, setVoiceUp] = useState(null) // null: aun no se sabe
+  useEffect(() => {
+    if (!micSupported) return
+    const check = () => api.voiceStatus().then((s) => setVoiceUp(s.available)).catch(() => setVoiceUp(false))
+    check()
+    const t = setInterval(check, 20000) // el servicio puede arrancarse despues de abrir la pagina
+    return () => clearInterval(t)
+  }, [])
   const [level, setLevel] = useState(0)
   const rec = useRef(null)
   useEffect(() => () => rec.current?.cleanup(), [])
@@ -170,9 +195,12 @@ export default function Assistant() {
               <p>{m.text}</p>
               {m.data && m.text === m.full && (
                 <>
-                  {m.data.understood && Object.keys(m.data.understood).length > 1 && (
+                  {m.data.understood && Object.keys(m.data.understood).length > 0 && (
                     <div className="understood">
-                      {Object.entries(m.data.understood).map(([k, v]) => (Array.isArray(v) && !v.length) || v === true ? null : <span key={k} className="tag">{k}: {Array.isArray(v) ? v.join(', ') : String(v)}</span>)}
+                      {Object.entries(m.data.understood).map(([k, v]) => {
+                        const label = UNDERSTOOD[k] ? UNDERSTOOD[k](v) : null
+                        return label && <span key={k} className={'tag' + (k === 'generoAprendido' ? ' learned' : '')}>{label}</span>
+                      })}
                       <span className="tag">{m.data.ms} ms</span>
                     </div>
                   )}
@@ -201,9 +229,10 @@ export default function Assistant() {
         </div>
         <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send() }}>
           <button type="button" className={'mic-btn' + (recording ? ' on' : '')} onClick={toggleMic}
-            disabled={!micSupported || (state === 'thinking' && !recording)} aria-pressed={recording}
+            disabled={!micSupported || voiceUp === false || (state === 'thinking' && !recording)} aria-pressed={recording}
             aria-label={recording ? 'Dejar de grabar y enviar' : 'Hablar con StreamFlix AI'}
-            title={!micSupported ? 'Este navegador no permite grabar audio' : recording ? 'Pulsa para terminar (máx. 15 s)' : 'Pulsa para hablar'}>
+            title={!micSupported ? 'Este navegador no permite grabar audio'
+              : voiceUp === false ? 'El servicio de voz no está activo: arráncalo con iniciar.bat (puedes escribir)' : recording ? 'Pulsa para terminar (máx. 15 s)' : 'Pulsa para hablar'}>
             {recording ? '■' : '🎙'}
           </button>
           <input value={text} placeholder="Escribe o habla conmigo…" aria-label="Mensaje para StreamFlix AI"

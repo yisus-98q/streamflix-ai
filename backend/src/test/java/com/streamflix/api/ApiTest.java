@@ -53,6 +53,9 @@ class ApiTest {
         mvc.perform(post("/api/voice/transcribe").header("Authorization", user(1)).contentType("audio/webm")
                         .content(new byte[VoiceController.MAX_BYTES + 1]))
                 .andExpect(status().isPayloadTooLarge());
+        mvc.perform(get("/api/voice/status")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/voice/status").header("Authorization", user(1)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.available").value(false));
     }
 
     @Test

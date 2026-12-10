@@ -3,6 +3,7 @@ package com.streamflix.api;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,6 +45,21 @@ public class VoiceController {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return error(HttpStatus.SERVICE_UNAVAILABLE, "Se interrumpió la transcripción.");
+        }
+    }
+
+    /** La interfaz lo consulta para avisar antes de grabar si el servicio de voz esta apagado. */
+    @GetMapping("/api/voice/status")
+    public java.util.Map<String, Object> status() {
+        try {
+            int code = http.send(HttpRequest.newBuilder(URI.create(voiceUrl + "/health")).timeout(Duration.ofSeconds(2)).GET().build(),
+                    HttpResponse.BodyHandlers.discarding()).statusCode();
+            return java.util.Map.of("available", code == 200);
+        } catch (java.io.IOException e) {
+            return java.util.Map.of("available", false);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return java.util.Map.of("available", false);
         }
     }
 
