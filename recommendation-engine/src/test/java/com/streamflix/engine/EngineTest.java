@@ -170,6 +170,48 @@ class EngineTest {
         return fails;
     }
 
+    /** PCI fase 4: ficha de un titulo, referencias ("la segunda", "quien la dirige"), spoilers y escenas. */
+    @Test
+    void assistantAnswersAboutTitles() {
+        var a = new AssistantEngine(store, models);
+        var t = store.title(1);
+        var r = a.reply(2, "¿De qué trata " + t.title() + "?");
+        assertEquals("ficha", r.intent());
+        assertEquals(t.id(), r.recommendations().get(0).titleId());
+        assertTrue(r.message().contains(t.director()) && r.message().contains(String.valueOf(t.year())), r.message());
+
+        r = a.reply(2, "¿y quién la dirige?");
+        assertEquals("ficha", r.intent());
+        assertTrue(r.message().startsWith("\"" + t.title() + "\" la dirige " + t.director()), r.message());
+
+        r = a.reply(2, "y otras parecidas");
+        assertEquals("recomendacion", r.intent());
+        assertEquals(t.title(), r.understood().get("parecidoA"));
+        assertTrue(r.recommendations().stream().noneMatch(s -> s.titleId() == t.id()));
+
+        r = a.reply(2, "¿cómo termina " + t.title() + "?");
+        assertEquals("spoiler", r.intent());
+        assertTrue(r.message().startsWith("Sin spoilers"), r.message());
+
+        var recs = a.reply(2, "recomiéndame una serie de crimen");
+        int second = recs.recommendations().get(1).titleId();
+        r = a.reply(2, "¿de qué trata la segunda?");
+        assertEquals(second, r.recommendations().get(0).titleId(), r.message());
+        r = a.reply(2, "¿vale la pena?");
+        assertTrue(r.message().contains("Mi veredicto") || r.message().contains("Ya la viste"), r.message());
+        r = a.reply(2, "¿cuánto dura?");
+        assertTrue(r.message().contains(store.title(second).episodes() + " capítulos"), r.message());
+
+        r = a.reply(2, "Cuéntame las escenas más emotivas.");
+        assertEquals("recomendacion", r.intent());
+        assertTrue(r.message().startsWith("No tengo las escenas"), r.message());
+        assertTrue(r.recommendations().stream().allMatch(s -> store.title(s.titleId()).genres().contains("Drama")));
+
+        r = new AssistantEngine(store, models).reply(2, "¿de qué trata?");
+        assertEquals("ficha", r.intent());
+        assertTrue(r.recommendations().isEmpty() && r.message().startsWith("¿De qué título"), r.message());
+    }
+
     @Test
     void assistantKeepsConversationContext() {
         var a = new AssistantEngine(store, models);

@@ -63,7 +63,16 @@ public class AssistantEngine {
 
     /** Contexto de la conversacion de un perfil: ultimos filtros y titulos ya sugeridos. */
     private record Context(Set<String> genres, String type, Integer maxDur, Integer minDur, Integer yearFrom, Integer yearTo,
-                           Integer refTitleId, String refName, Set<Integer> shown) {}
+                           Integer refTitleId, String refName, Set<Integer> shown, List<Integer> last, Integer about) {}
+
+    // PCI fase 4: preguntas sobre un titulo concreto
+    private static final Pattern ASK_TITLE = Pattern.compile("\\b(de que (trata|va)|sinopsis|resumen|argumento|cuentame (de|sobre)"
+            + "|hablame (de|sobre)|info(rmacion)? (de|sobre)|quien(es)? (la |lo )?(dirige|dirigio|actua|actuan|sale|salen)|director|"
+            + "reparto|actores|protagonista|cuanto dura|duracion de|cuantos (capitulos|episodios)|vale la pena|me (va a gustar|gustara)|"
+            + "es buena|que tal es)\\b");
+    private static final Pattern SPOILER = Pattern.compile("\\b(como (termina|acaba)|el final|final de|desenlace|quien muere|spoilers?|que pasa al final)\\b");
+    private static final Pattern SCENES = Pattern.compile("\\b(escenas?|momentos mas)\\b");
+    private static final List<String> ORDINALS = List.of("primera", "segunda", "tercera", "cuarta", "quinta", "sexta");
 
     /** Mensajes que continuan la peticion anterior ("otra", "mas corta", "y de terror?", "ya la vi"). */
     private static final Pattern FOLLOW_UP = Pattern.compile(
@@ -91,7 +100,8 @@ public class AssistantEngine {
         Map<String, Object> understood = new LinkedHashMap<>();
         if (user == null) return new Reply("error", "No encuentro ese perfil de usuario de prueba.", List.of(), Map.of(), understood);
         // PCI fase 3: jerga, abreviaturas y muletillas -> forma que entiende el motor
-        PeruvianLanguage.Result lang = PeruvianLanguage.analyze(normalize(text == null ? "" : text));
+        String raw = normalize(text == null ? "" : text);
+        PeruvianLanguage.Result lang = PeruvianLanguage.analyze(raw);
         String q = lang.canonical();
         if (!lang.mapped().isEmpty()) understood.put("expresiones", lang.mapped());
         boolean slang = lang.slang();
@@ -119,6 +129,17 @@ public class AssistantEngine {
                 || q.contains("analiza") || q.contains("mi perfil") || q.contains("que me gusta")) {
             Map<String, Object> a = analyze(userId);
             return new Reply("analisis", analysisText(user, a), List.of(), a, understood);
+        }
+
+        // --- ficha de un titulo, spoilers y escenas (PCI fase 4)
+        boolean asksSpoiler = SPOILER.matcher(q).find(), asksScenes = SCENES.matcher(q).find();
+        if (asksSpoiler || asksScenes || ASK_TITLE.matcher(q).find()) {
+            Title about = resolveTitle(userId, q, !asksScenes);
+            if (about == null) about = findTitle(raw);
+            if (about != null) return titleSheet(user, about, q, asksSpoiler, asksScenes, understood);
+            if (!asksScenes && !q.matches(".*\\b(recomienda|recomiendame|quiero|busca|dame|pasame)\\b.*"))
+                return new Reply("ficha", "¿De qué título me hablas? Dime el nombre, por ejemplo \"¿de qué trata El Peso de Nadie?\", "
+                        + "o pregúntame por uno de los que te mostré: \"¿de qué trata la primera?\".", List.of(), Map.of(), understood);
         }
 
         // --- filtros
@@ -170,6 +191,8 @@ public class AssistantEngine {
             }
         }
         Set<Integer> shownBefore = followUp ? prev.shown() : Set.of();
+        boolean scenesNote = asksScenes; // sin titulo: no hay datos por escena, se proponen historias emotivas
+        if (scenesNote && genres.isEmpty()) genres.add("Drama");
         understood.put("continuaConversacion", followUp);
 
         understood.put("generos", genres);
@@ -244,9 +267,11 @@ public class AssistantEngine {
         Set<Integer> shown = new LinkedHashSet<>(shownBefore);
         result.forEach(s -> shown.add(s.titleId()));
         memory.put(userId, new Context(new LinkedHashSet<>(genres), type, maxDur, minDur, yearFrom, yearTo,
-                refTitle == null ? null : refTitle.id(), refName, shown));
+                refTitle == null ? null : refTitle.id(), refName, shown, result.stream().map(Scored::titleId).toList(), null));
 
         StringBuilder msg = new StringBuilder();
+        if (scenesNote) msg.append("No tengo las escenas de cada película (el catálogo no guarda datos por escena), "
+                + "pero estas son historias emotivas que encajan contigo. ");
         if (followUp) msg.append("Listo, sin repetir lo anterior. ");
         else if (slang) msg.append("¡Ya, de una! "); // adapta el tono sin exagerar la jerga
         if (refTitle == null && refName != null && refFeatures == null)
@@ -256,7 +281,7 @@ public class AssistantEngine {
         Title first = store.title(result.get(0).titleId());
         msg.append("Te recomiendo \"").append(first.title()).append("\" (").append(first.primaryGenre().toLowerCase())
                 .append(", ").append(first.year()).append(")");
-        if (result.size() > 1) msg.append(" y ").append(result.size() - 1).append(" opciones más");
+        if (result.size() > 1) msg.append(" y ").append(result.size() - 1).append(result.size() == 2 ? " opción más" : " opciones más");
         msg.append(" que todavía no has visto. Las ordené con ").append(basis).append('.').append(relaxed);
         if (!result.get(0).reasons().isEmpty()) msg.append(" Motivo principal: ").append(lower(result.get(0).reasons().get(0))).append('.');
         return new Reply("recomendacion", msg.toString(), result, Map.of(), understood);
@@ -307,6 +332,71 @@ public class AssistantEngine {
         return String.format("He analizado tus %s títulos vistos: completas de media el %s %% de lo que empiezas y "
                         + "llevas %s horas. Lo que más disfrutas: %s. Abandonaste %s títulos, eso también me ayuda a afinar.",
                 a.get("titulosVistos"), a.get("porcentajeMedioVisto"), a.get("horasVistas"), top, a.get("abandonados"));
+    }
+
+    /** Titulo del que se habla: por nombre, por posicion ("la primera") o el ultimo mencionado ("quien la dirige"). */
+    private Title resolveTitle(int userId, String q, boolean implicit) {
+        Title t = findTitle(q);
+        if (t != null) return t;
+        Context prev = memory.get(userId);
+        if (prev == null) return null;
+        for (int i = 0; i < ORDINALS.size(); i++)
+            if (q.matches(".*\\b(la|el) " + ORDINALS.get(i) + "\\b.*") && i < prev.last().size()) return store.title(prev.last().get(i));
+        if (q.matches(".*\\b(la|el) ultim[ao]\\b.*") && !prev.last().isEmpty()) return store.title(prev.last().get(prev.last().size() - 1));
+        if (implicit && prev.about() != null) return store.title(prev.about()); // "¿cuanto dura?" sigue con el mismo titulo
+        if (q.matches(".*\\b(la|lo|esa|ese|esta|este)\\b.*"))
+            return prev.about() != null ? store.title(prev.about()) : prev.last().isEmpty() ? null : store.title(prev.last().get(0));
+        return null;
+    }
+
+    /** Ficha sin spoilers: responde primero a lo que se pregunto y la relaciona con el perfil del usuario. */
+    private Reply titleSheet(User user, Title t, String q, boolean spoiler, boolean scenes, Map<String, Object> understood) {
+        understood.put("titulo", t.title());
+        String kind = t.isSeries() ? "serie" : "película";
+        String cast = String.join(", ", t.actors().subList(0, Math.min(3, t.actors().size())));
+        String length = t.isSeries() ? t.episodes() + " capítulos de " + t.durationMin() + " min" : t.durationMin() + " min";
+        StringBuilder m = new StringBuilder();
+        String intent = "ficha";
+        if (spoiler) {
+            intent = "spoiler";
+            m.append("Sin spoilers: no te cuento cómo termina \"").append(t.title()).append("\", te arruinaría la sorpresa. Lo que sí puedo contarte: ");
+        } else if (scenes) {
+            m.append("No tengo las escenas de \"").append(t.title()).append("\" (el catálogo no guarda datos por escena). Te cuento de qué trata, sin spoilers: ");
+        } else if (q.matches(".*\\b(dirige|dirigio|director)\\b.*")) {
+            m.append("\"").append(t.title()).append("\" la dirige ").append(t.director()).append(". ");
+        } else if (q.matches(".*\\b(actua|actuan|sale|salen|reparto|actores|protagonista)\\b.*")) {
+            m.append("En \"").append(t.title()).append("\" actúan ").append(cast).append(". ");
+        } else if (q.matches(".*\\b(cuanto dura|duracion|capitulos|episodios)\\b.*")) {
+            m.append("\"").append(t.title()).append("\" dura ").append(length).append(". ");
+        }
+        if (m.isEmpty() || spoiler || scenes) {
+            m.append(t.description()).append(' ');
+            m.append("Es una ").append(kind).append(" de ").append(String.join(" y ", t.genres()).toLowerCase())
+                        .append(" (").append(t.subgenre().toLowerCase()).append(", ").append(t.year()).append("), dirigida por ")
+                        .append(t.director()).append(", con ").append(cast).append("; ").append(length).append(". ");
+        }
+        m.append("Valoración del catálogo: ").append(String.format(Locale.ROOT, "%.1f", t.rating()).replace('.', ',')).append("/10. ");
+        // relacion con el perfil: ya vista, prediccion colaborativa y generos favoritos
+        Interaction seen = store.interaction(user.id(), t.id());
+        List<String> shared = t.genres().stream().filter(user.favoriteGenres()::contains).toList();
+        if (seen != null) {
+            m.append(seen.rating() != null ? "Ya la viste y le pusiste " + seen.rating() + "/5." : "Ya la viste (" + seen.percentCompleted() + " %).");
+        } else {
+            OptionalDouble p = models.collaborative().predictRating(user.id(), t.id());
+            if (p.isPresent()) m.append("Para tu perfil, el modelo colaborativo estima que le darías ")
+                    .append(String.format(Locale.ROOT, "%.1f", p.getAsDouble()).replace('.', ',')).append("/5. ");
+            m.append(shared.isEmpty() ? "No es de tus géneros favoritos." : "Encaja con tus géneros favoritos (" + String.join(", ", shared).toLowerCase() + ").");
+            if (q.matches(".*\\b(vale la pena|me va a gustar|me gustara|es buena|que tal es)\\b.*")) {
+                double score = p.orElse(3.0) + (shared.isEmpty() ? 0 : 0.4); // la prediccion manda; el genero favorito suma un poco
+                m.append(score >= 3.8 ? " Mi veredicto: sí, creo que te va a gustar."
+                        : score >= 3.2 ? " Mi veredicto: puede gustarte, pero no es un acierto seguro."
+                        : " Mi veredicto: probablemente no es para ti; puedo buscarte algo más a tu estilo.");
+            }
+        }
+        Context prev = memory.get(user.id());
+        memory.put(user.id(), new Context(new LinkedHashSet<>(), null, null, null, null, null, t.id(), null,
+                new LinkedHashSet<>(Set.of(t.id())), prev == null ? List.of() : prev.last(), t.id()));
+        return new Reply(intent, m.toString().trim(), List.of(Scored.of(t.id(), 1, null)), Map.of(), understood);
     }
 
     /** Busca un titulo del catalogo cuyo nombre aparezca en el texto (coincidencia sin acentos). */

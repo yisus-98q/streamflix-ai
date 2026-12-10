@@ -124,6 +124,16 @@ python voice-service/stt_server.py --selftest prueba.wav
 Si el servicio no está en marcha, el micrófono avisa con un mensaje y el resto de la aplicación funciona igual.
 En este portátil (4 núcleos, 3,9 GB de RAM) una frase de 4 s tarda unos 5–9 s en transcribirse.
 
+**Lenguaje peruano (PCI fase 3).** El asistente entiende jerga («pa chillar», «con mi jerma», «tombos y choros»,
+«palteado», «nos vidrios»), abreviaturas de chat (q, xq, pa) y muletillas (causa, pe, oe), y responde con un tono
+cercano si le hablas así. El léxico es un archivo editable: `recommendation-engine/src/main/resources/pci/lexico-peruano.tsv`.
+Se mide con dos corpus de frases (`src/test/resources/pci/`): el de ajuste y uno de validación con frases nuevas.
+
+**Inteligencia cinematográfica (PCI fase 4).** Pregúntale por un título: «¿de qué trata El Peso de Nadie?», «¿y quién
+la dirige?», «¿cuánto dura?», «¿de qué trata la segunda?» (de la lista que te mostró) o «¿vale la pena?», que responde
+con un veredicto según la predicción del modelo colaborativo para tu perfil. **Nunca cuenta finales**: si preguntas
+cómo termina, da la sinopsis sin spoilers. El catálogo no tiene datos por escena y el asistente lo dice en vez de inventar.
+
 Las **tarjetas y el destacado de Inicio** muestran la portada subida o, si no hay, el banner; sin ninguna de las dos se
 usa el póster generado.
 
