@@ -50,6 +50,8 @@ export const api = {
   watch: (id, titleId, percent, rating) => req(`/users/${id}/watch/${titleId}`, { method: 'POST', body: { percent, rating } }),
   preferences: (id, body) => req(`/users/${id}/preferences`, { method: 'PUT', body }),
   chat: (userId, message) => req('/assistant', { method: 'POST', body: { userId, message } }),
+  // audio grabado (Blob webm/ogg): el navegador pone su Content-Type
+  transcribe: (blob) => upload('/voice/transcribe', blob),
   evaluation: () => req('/evaluation'),
   runEvaluation: () => req('/evaluation/run', { method: 'POST' }),
   tree: () => req('/decision-tree'),

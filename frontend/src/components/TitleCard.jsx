@@ -7,7 +7,12 @@ export default function TitleCard({ card, showReason = true }) {
   const t = card.title
   return (
     <button className="card" onClick={() => openTitle(t.id)} aria-label={`${t.title}, ${t.genres[0]}, ${t.year}`}>
-      <Poster title={t} />
+      {card.image ? (
+        <div className="card-art">
+          <img src={card.image} alt="" loading="lazy" />
+          <span className="card-art-title">{t.title}</span>
+        </div>
+      ) : <Poster title={t} />}
       {card.progress != null && card.progress > 0 && card.progress < 100 && (
         <div className="progress"><span style={{ width: card.progress + '%' }} /></div>
       )}

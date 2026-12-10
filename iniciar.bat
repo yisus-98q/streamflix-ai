@@ -16,6 +16,8 @@ if not exist frontend\node_modules (
 )
 start "StreamFlix backend" cmd /k "cd /d %~dp0backend && "%JAVA_HOME%\bin\java" -jar target\backend-1.0.0.jar"
 start "StreamFlix frontend" cmd /k "cd /d %~dp0frontend && npx vite --port 5173"
+REM Voz a texto local (opcional): sin Python el microfono avisa de que no esta activo y el resto funciona igual
+where python >nul 2>nul && start "StreamFlix voz" cmd /k "cd /d %~dp0 && python voice-service\stt_server.py"
 echo Abriendo http://localhost:5173 (el backend tarda unos segundos en arrancar)...
 timeout /t 12 >nul
 start http://localhost:5173

@@ -292,6 +292,26 @@ public class MediaLibrary {
                 .map(this::withUrl).toList();
     }
 
+    /** Imagen de tarjeta por titulo: la portada mas reciente o, si no hay, el banner mas reciente. Una sola consulta. */
+    public Map<Integer, String> cardImages(Collection<Integer> titleIds) {
+        if (titleIds.isEmpty()) return Map.of();
+        Map<Integer, Map<String, Object>> best = new HashMap<>();
+        for (Map<String, Object> row : jdbc.queryForList(
+                "SELECT id, title_id, kind FROM media_assets WHERE episode_id IS NULL AND kind IN ('PORTADA','BANNER') ORDER BY id")) {
+            int tid = ((Number) row.get("title_id")).intValue();
+            if (!titleIds.contains(tid)) continue;
+            Map<String, Object> cur = best.get(tid);
+            if (cur == null || "PORTADA".equals(row.get("kind")) || !"PORTADA".equals(cur.get("kind"))) best.put(tid, row);
+        }
+        long exp = Instant.now().getEpochSecond() + URL_TTL_SECONDS;
+        Map<Integer, String> out = new HashMap<>();
+        best.forEach((tid, row) -> {
+            int id = ((Number) row.get("id")).intValue();
+            out.put(tid, "/api/media/" + id + "?exp=" + exp + "&sig=" + sign(id, exp));
+        });
+        return out;
+    }
+
     private Map<String, Object> withUrl(Map<String, Object> row) {
         int id = ((Number) row.get("id")).intValue();
         long exp = Instant.now().getEpochSecond() + URL_TTL_SECONDS;

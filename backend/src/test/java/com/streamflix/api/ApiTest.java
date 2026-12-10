@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** Pruebas de la API con H2 (URL de PostgreSQL invalida a proposito para forzar el respaldo). */
 @SpringBootTest(properties = {"streamflix.db.url=jdbc:postgresql://localhost:1/none", "streamflix.evaluate-on-startup=false",
         "streamflix.datasets-dir=target/test-datasets", "streamflix.admin-password=admin-test", "streamflix.demo-password=demo-test",
-        "streamflix.media-dir=target/test-media"})
+        "streamflix.media-dir=target/test-media", "streamflix.voice-url=http://127.0.0.1:1"})
 @AutoConfigureMockMvc
 class ApiTest {
     @Autowired MockMvc mvc;
@@ -42,6 +42,17 @@ class ApiTest {
     void searchAndFilters() throws Exception {
         mvc.perform(get("/api/titles").param("genre", "Terror").param("type", "PELICULA").header("Authorization", user(1)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].title.type").value("PELICULA"));
+    }
+
+    @Test
+    void voiceNeedsSessionAndReportsServiceDown() throws Exception {
+        byte[] audio = {1, 2, 3};
+        mvc.perform(post("/api/voice/transcribe").contentType("audio/webm").content(audio)).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/voice/transcribe").header("Authorization", user(1)).contentType("audio/webm").content(audio))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.error").isString());
+        mvc.perform(post("/api/voice/transcribe").header("Authorization", user(1)).contentType("audio/webm")
+                        .content(new byte[VoiceController.MAX_BYTES + 1]))
+                .andExpect(status().isPayloadTooLarge());
     }
 
     @Test

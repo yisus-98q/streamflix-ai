@@ -110,6 +110,23 @@ para mantener la continuidad; si falta un dato de la ficha, el prompt lo señala
 
 El asistente **recuerda la conversación** de cada perfil (PCI fase 1): después de una petición se puede decir «otra», «más corta», «más reciente», «mejor una serie» o «y de terror?», y conserva el resto de filtros sin repetir títulos ya sugeridos. Si no quedan opciones lo dice en lugar de sugerir algo que no encaja. También responde a «gracias», «chau» y «¿qué puedes hacer?». La memoria vive en el servidor y se pierde al reiniciarlo.
 
+**Voz a texto (PCI fase 2).** El botón 🎙 del asistente graba hasta 15 s; el backend (`POST /api/voice/transcribe`,
+con sesión) reenvía el audio al servicio local `voice-service/stt_server.py`, que lo transcribe con faster-whisper
+(modelo `base`, int8, CPU) y **el audio no sale del equipo**. El texto aparece en el chat como tu mensaje y la respuesta
+llega en texto y, si el sonido está activo, en voz. El servicio solo escucha en `127.0.0.1:8765`, carga el modelo
+(~230 MB de RAM) en el primer uso y lo libera tras 10 minutos sin uso. `iniciar.bat` lo arranca si hay Python; a mano:
+
+```bash
+python voice-service/stt_server.py              # requiere faster-whisper y av (PyAV)
+python voice-service/stt_server.py --selftest prueba.wav
+```
+
+Si el servicio no está en marcha, el micrófono avisa con un mensaje y el resto de la aplicación funciona igual.
+En este portátil (4 núcleos, 3,9 GB de RAM) una frase de 4 s tarda unos 5–9 s en transcribirse.
+
+Las **tarjetas y el destacado de Inicio** muestran la portada subida o, si no hay, el banner; sin ninguna de las dos se
+usa el póster generado.
+
 El asistente StreamFlix AI puede leer sus respuestas con una voz local en español del sistema (no usa voces de Google).
 Se controla con un único botón **Sonido: activo / inactivo**, que recuerda la elección. El tema claro u oscuro sigue al
 sistema operativo hasta que se elige uno a mano con el botón de la barra.

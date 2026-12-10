@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <>
       <section className="hero" key={t.id}>
-        <div className="hero-art"><Poster title={t} wide /></div>
+        <div className="hero-art">{f.image ? <img className="poster hero-img" src={f.image} alt={`Banner de ${t.title}`} /> : <Poster title={t} wide />}</div>
         <div className="hero-shade" />
         <div className="hero-content rise">
           <span className="chip glow">✦ Elegido para ti por StreamFlix AI</span>

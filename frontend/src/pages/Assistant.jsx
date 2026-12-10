@@ -6,6 +6,8 @@ import TitleCard from '../components/TitleCard.jsx'
 import { speak, stopSpeaking, voiceAvailable } from '../voice.js'
 
 const EXAMPLES = ['Recomiéndame una película.', 'Quiero una historia emocionante.', '¿Qué película está siendo popular?', 'Cuéntame las escenas más emotivas.']
+const MAX_REC_MS = 15000 // grabacion maxima por turno
+const micSupported = typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && 'MediaRecorder' in window
 const STATE_LABEL = { idle: 'En reposo', listening: 'Escuchando', thinking: 'Procesando', responding: 'Respondiendo', recommending: 'Recomendando', error: 'Error' }
 
 // Tamano de la esfera segun el hueco disponible: siempre cuadrada, sin deformarse
@@ -34,18 +36,24 @@ export default function Assistant() {
   // Sonido: lee las respuestas con la voz del sistema; se recuerda la eleccion (clave previa sf-voice)
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('sf-voice') !== 'off')
   useEffect(() => stopSpeaking, [])
+  // Microfono: graba con MediaRecorder, el backend lo pasa al servicio local de voz a texto
+  const [recording, setRecording] = useState(false)
+  const [level, setLevel] = useState(0)
+  const rec = useRef(null)
+  useEffect(() => () => rec.current?.cleanup(), [])
   const toggleSound = () => { if (soundOn) stopSpeaking(); localStorage.setItem('sf-voice', soundOn ? 'off' : 'on'); setSoundOn(!soundOn) }
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs])
   useEffect(() => {
-    if (state !== 'listening') return
+    if (state !== 'listening' || recording) return
     const t = setTimeout(() => { if (!text) setState('idle') }, 1500)
     return () => clearTimeout(t)
-  }, [text, state])
+  }, [text, state, recording])
 
-  const send = async (q) => {
+  // fromVoice: tras transcribir, el estado visible aun puede ser 'thinking'
+  const send = async (q, fromVoice = false) => {
     const message = (q ?? text).trim()
-    if (!message || state === 'thinking') return
+    if (!message || (state === 'thinking' && !fromVoice)) return
     setText('')
     setMsgs((m) => [...m, { from: 'user', text: message }])
     setState('thinking')
@@ -72,12 +80,62 @@ export default function Assistant() {
     }
   }
 
+  const say = (t) => setMsgs((m) => [...m, { from: 'ai', text: t }])
+
+  const startMic = async () => {
+    let stream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    } catch {
+      return say('No tengo permiso para usar el micrófono. Actívalo en el navegador o escríbeme.')
+    }
+    stopSpeaking()
+    const mr = new MediaRecorder(stream)
+    const chunks = []
+    // nivel de voz para la esfera (10 veces por segundo, sin re-renderizar a 60 fps)
+    const ctx = new AudioContext()
+    const an = ctx.createAnalyser()
+    an.fftSize = 512
+    ctx.createMediaStreamSource(stream).connect(an)
+    const buf = new Uint8Array(an.fftSize)
+    const meter = setInterval(() => {
+      an.getByteTimeDomainData(buf)
+      let peak = 0
+      for (const v of buf) peak = Math.max(peak, Math.abs(v - 128))
+      setLevel(Math.min(1, peak / 64))
+    }, 100)
+    const limit = setTimeout(() => mr.state === 'recording' && mr.stop(), MAX_REC_MS)
+    const cleanup = () => { clearInterval(meter); clearTimeout(limit); stream.getTracks().forEach((t) => t.stop()); ctx.close(); setLevel(0) }
+    rec.current = { mr, cleanup }
+    mr.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+    mr.onstop = async () => {
+      cleanup()
+      rec.current = null
+      setRecording(false)
+      setState('thinking')
+      try {
+        const r = await api.transcribe(new Blob(chunks, { type: mr.mimeType }))
+        setState('idle')
+        if (r.text) send(r.text, true)
+        else say('No te escuché bien. ¿Me lo repites?')
+      } catch (e) {
+        say(e.message) // el backend ya devuelve un mensaje para el usuario
+        setState('error')
+        setTimeout(() => setState((s) => (s === 'error' ? 'idle' : s)), 3000)
+      }
+    }
+    mr.start()
+    setRecording(true)
+    setState('listening')
+  }
+  const toggleMic = () => (recording ? rec.current?.mr.stop() : startMic())
+
   return (
     <div className="assistant">
       <aside className="assistant-orb">
         <div className="orb-box" ref={orbRef}>
           <div className={'sphere-wrap state-' + state}>
-            <Sphere size={orb} state={state} energy={state === 'listening' ? Math.min(1, typed / 30) : 0} />
+            <Sphere size={orb} state={state} energy={recording ? level : state === 'listening' ? Math.min(1, typed / 30) : 0} />
           </div>
         </div>
         <span className="state-pill" aria-live="polite" title="Motor conversacional local con tu historial del catálogo de prueba">
@@ -142,8 +200,12 @@ export default function Assistant() {
           <div ref={endRef} />
         </div>
         <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send() }}>
-          {/* shortcut: el reconocimiento de voz llega con la fase de voz de PCI; hasta entonces el boton esta desactivado */}
-          <button type="button" className="mic-btn" disabled aria-label="Hablar (próximamente)" title="Hablar con StreamFlix AI: próximamente">🎙</button>
+          <button type="button" className={'mic-btn' + (recording ? ' on' : '')} onClick={toggleMic}
+            disabled={!micSupported || (state === 'thinking' && !recording)} aria-pressed={recording}
+            aria-label={recording ? 'Dejar de grabar y enviar' : 'Hablar con StreamFlix AI'}
+            title={!micSupported ? 'Este navegador no permite grabar audio' : recording ? 'Pulsa para terminar (máx. 15 s)' : 'Pulsa para hablar'}>
+            {recording ? '■' : '🎙'}
+          </button>
           <input value={text} placeholder="Escribe o habla conmigo…" aria-label="Mensaje para StreamFlix AI"
             onChange={(e) => { setText(e.target.value); setTyped(e.target.value.length); if (state === 'idle' || state === 'recommending') setState('listening') }} />
           <button className="btn primary" disabled={!text.trim() || state === 'thinking'}>Enviar</button>
