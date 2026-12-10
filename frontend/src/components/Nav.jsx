@@ -2,7 +2,8 @@ import React, { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import Sphere from './Sphere.jsx'
 
-const LINKS = [['inicio', 'Inicio'], ['explorar', 'Explorar'], ['mi-contenido', 'Mi contenido'], ['perfil', 'Perfil'], ['ai', 'StreamFlix AI'], ['evidencias', 'Evidencias']]
+const LINKS = [['inicio', 'Inicio'], ['explorar', 'Explorar'], ['mi-contenido', 'Mi contenido'], ['perfil', 'Perfil'], ['ai', 'StreamFlix AI'], ['evidencias', 'Evidencias'], ['admin', 'Administración']]
+const ADMIN_ONLY = ['evidencias', 'admin']
 
 export default function Nav({ page }) {
   const { me, logout, users, userId, setUserId, go, theme, toggleTheme } = useContext(AppContext)
@@ -15,7 +16,7 @@ export default function Nav({ page }) {
       </a>
       <button className="icon-btn nav-burger" onClick={() => setOpen(!open)} aria-label="Menú" aria-expanded={open}>☰</button>
       <nav className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-        {LINKS.filter(([k]) => admin || k !== 'evidencias').map(([k, label]) => (
+        {LINKS.filter(([k]) => admin || !ADMIN_ONLY.includes(k)).map(([k, label]) => (
           <a key={k} href={`#/${k}`} className={page === k ? 'active' : ''} aria-current={page === k ? 'page' : undefined}>
             {k === 'ai' && <span className="dot" />}{label}
           </a>

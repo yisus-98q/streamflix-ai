@@ -57,6 +57,28 @@ Al abrir la web se pide iniciar sesión. Las cuentas de demostración se crean s
 
 Cambia las contraseñas con las variables `STREAMFLIX_ADMIN_PASSWORD` y `STREAMFLIX_DEMO_PASSWORD` **antes del primer arranque** (luego quedan guardadas en la tabla `accounts`, cifradas con PBKDF2). El backend aplica los permisos en cada petición: un usuario recibe 403 si pide datos de otro o una sección de administrador.
 
+Cualquier persona puede **crear su cuenta de cliente** desde la pantalla de inicio («¿Eres nuevo? Crea tu cuenta»).
+El registro público nunca crea administradores; el rol solo lo cambia un ADMIN desde **Administración → Cuentas y permisos**
+(al cambiarlo se cierran las sesiones abiertas de esa cuenta).
+
+## Administración y multimedia
+
+La sección **Administración** (solo ADMIN; el backend lo exige en todo `/api/admin`) permite crear y editar títulos,
+añadir capítulos, subir portadas, imágenes y vídeos, y escanear la carpeta del título. Cada título tiene su carpeta:
+
+```
+STREAMFLIX/PELICULAS/PELICULA_NNN/
+  informacion.json      (se reescribe al guardar el título o añadir capítulos)
+  portada/  imagenes/  videos/
+  capitulos/CAPITULO_01/ …
+```
+
+`STREAMFLIX/` está en la raíz del proyecto (cámbiala con `STREAMFLIX_MEDIA`) y no se sube a git.
+Solo se aceptan **jpg, png, webp, mp4 y webm**, y el contenido del archivo debe coincidir con su extensión.
+Los archivos copiados a mano se registran con **Escanear carpeta**; los no válidos se listan con su motivo y nunca se ejecutan.
+El reproductor usa el vídeo real si el título tiene uno; si no, mantiene la simulación de demostración.
+Las URLs de vídeo e imagen llevan una firma temporal (6 h) y dejan de valer al reiniciar el backend.
+
 El asistente StreamFlix AI DJ lee sus respuestas con una **voz femenina en español** del navegador (Edge: Dalia/Elvira; Chrome: Google español; Windows: Sabina/Helena). Se puede silenciar con el botón «Voz activada».
 
 ## Resultados (datos ficticios, separación cronológica, K = 10)

@@ -4,14 +4,16 @@ import { api, fmt } from '../api.js'
 import Poster from './Poster.jsx'
 
 /**
- * Reproductor de DEMOSTRACION: no hay video real. Simula el avance (1 s = 1 % del titulo) y, al cerrar,
- * registra el porcentaje visto en el backend. Asi la interaccion entra en el historial y en los modelos.
+ * Reproductor. Si el titulo tiene un VIDEO registrado (subido o escaneado por el administrador) lo reproduce con la
+ * etiqueta video y una URL firmada; si no, simula el avance (1 s = 1 % del titulo). En ambos casos, al cerrar,
+ * registra el porcentaje visto en el backend para que entre en el historial y en los modelos.
  */
 export default function Player({ title, onClose }) {
   const { userId, notify } = useContext(AppContext)
   const [pct, setPct] = useState(0)
   const [paused, setPaused] = useState(false)
   const [rating, setRating] = useState(null)
+  const [video, setVideo] = useState(undefined) // undefined: cargando · null: sin video real
   const start = useRef(0)
 
   useEffect(() => {
@@ -19,10 +21,12 @@ export default function Player({ title, onClose }) {
       const p = d.card.progress ?? 0
       start.current = p < 90 ? p : 0
       setPct(start.current)
-    })
+      const videos = (d.media || []).filter((m) => m.kind === 'VIDEO')
+      setVideo(videos.find((m) => !m.episodeId) || videos[0] || null)
+    }).catch(() => setVideo(null))
   }, [title.id, userId])
   useEffect(() => {
-    if (paused || pct >= 100) return
+    if (video !== null || paused || pct >= 100) return
     const t = setTimeout(() => setPct((p) => Math.min(100, p + 1)), 1000)
     return () => clearTimeout(t)
   }, [pct, paused])
@@ -35,12 +39,33 @@ export default function Player({ title, onClose }) {
     onClose()
   }
   useEffect(() => {
-    const k = (e) => { if (e.key === 'Escape') close(); if (e.key === ' ') { e.preventDefault(); setPaused((p) => !p) } }
+    // con video real, la barra espaciadora la gestiona el propio reproductor del navegador
+    const k = (e) => { if (e.key === 'Escape') close(); if (e.key === ' ' && !video) { e.preventDefault(); setPaused((p) => !p) } }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   })
 
   const mins = Math.round((title.durationMin * title.episodes * pct) / 100)
+  if (video) return (
+    <div className="player" role="dialog" aria-modal="true" aria-label={`Reproduciendo ${title.title}`}>
+      <div className="player-ui player-real">
+        <div className="player-top">
+          <button className="btn ghost" onClick={close}>← Volver</button>
+          <span className="chip">{title.title} · {pct} %</span>
+        </div>
+        <video className="player-video" src={video.url} controls autoPlay playsInline
+          onLoadedMetadata={(e) => { if (start.current > 0) e.currentTarget.currentTime = (e.currentTarget.duration * start.current) / 100 }}
+          onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration) setPct(Math.min(100, Math.round((v.currentTime / v.duration) * 100))) }}
+          onEnded={() => setPct(100)} />
+        {pct >= 90 && (
+          <div className="rate-box glass rise">
+            <p>¿Qué te pareció?</p>
+            {[1, 2, 3, 4, 5].map((s) => <button key={s} className={'star' + (rating >= s ? ' on' : '')} onClick={() => setRating(s)} aria-label={`${s} estrellas`}>★</button>)}
+          </div>
+        )}
+      </div>
+    </div>
+  )
   return (
     <div className="player" role="dialog" aria-modal="true" aria-label={`Reproduciendo ${title.title}`}>
       <div className={'player-bg' + (paused ? '' : ' moving')}><Poster title={title} wide /></div>

@@ -26,7 +26,7 @@ public class AuthInterceptor implements HandlerInterceptor, WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(this).addPathPatterns("/api/**").excludePathPatterns("/api/auth/login", "/api/auth/register",
-                "/api/auth/showcase", "/api/media/**"); // /api/media valida su propia firma temporal (MediaLibrary)
+                "/api/auth/showcase", "/api/genres", "/api/media/**"); // genres: taxonomia publica (registro); /api/media valida su propia firma temporal (MediaLibrary)
     }
 
     static String bearer(String h) { return h != null && h.startsWith("Bearer ") ? h.substring(7) : null; }

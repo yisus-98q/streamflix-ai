@@ -17,6 +17,15 @@ async function req(path, opts = {}) {
   return data
 }
 
+// Subida multipart: el navegador pone el Content-Type con su boundary, por eso no pasa por req()
+async function upload(path, form) {
+  const token = session.token()
+  const res = await fetch('/api' + path, { method: 'POST', headers: token ? { Authorization: 'Bearer ' + token } : {}, body: form })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`)
+  return data
+}
+
 const qs = (o) => {
   const p = Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '')
   return p.length ? '?' + new URLSearchParams(p).toString() : ''
@@ -47,6 +56,21 @@ export const api = {
   stats: () => req('/stats'),
   survey: () => req('/survey'),
   sendSurvey: (body) => req('/survey', { method: 'POST', body }),
+  register: (body) => req('/auth/register', { method: 'POST', body }),
+  // administracion (el backend exige rol ADMIN en todo /api/admin)
+  createTitle: (body) => req('/admin/titles', { method: 'POST', body }),
+  updateTitle: (id, body) => req(`/admin/titles/${id}`, { method: 'PUT', body }),
+  addEpisode: (id, name) => req(`/admin/titles/${id}/episodes`, { method: 'POST', body: { name } }),
+  uploadMedia: (id, kind, file, episodeId) => {
+    const f = new FormData()
+    f.append('kind', kind)
+    if (episodeId) f.append('episodeId', episodeId)
+    f.append('file', file)
+    return upload(`/admin/titles/${id}/media`, f)
+  },
+  scanMedia: (id) => req(`/admin/titles/${id}/scan`, { method: 'POST' }),
+  accounts: () => req('/admin/accounts'),
+  setRole: (username, role) => req(`/admin/accounts/${encodeURIComponent(username)}/role`, { method: 'PUT', body: { role } }),
 }
 
 export const fmt = {

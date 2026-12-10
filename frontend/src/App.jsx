@@ -10,10 +10,12 @@ import Profile from './pages/Profile.jsx'
 import Assistant from './pages/Assistant.jsx'
 import Insights from './pages/Insights.jsx'
 import Login from './pages/Login.jsx'
+import Admin from './pages/Admin.jsx'
 
 export const AppContext = React.createContext(null)
 
-const PAGES = { inicio: Home, explorar: Explore, 'mi-contenido': Library, perfil: Profile, ai: Assistant, evidencias: Insights }
+const PAGES = { inicio: Home, explorar: Explore, 'mi-contenido': Library, perfil: Profile, ai: Assistant, evidencias: Insights, admin: Admin }
+const ADMIN_PAGES = ['evidencias', 'admin']
 const pageFromHash = () => {
   const p = window.location.hash.replace('#/', '')
   return PAGES[p] ? p : 'inicio'
@@ -69,7 +71,7 @@ export default function App() {
   const logout = () => { api.logout().catch(() => {}); session.set(null); setMe(null) }
   const activeUser = me && me.role !== 'ADMIN' ? me.userId : userId // un usuario solo ve su propio perfil
   const ctx = { me, logout, theme, toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), userId: activeUser, setUserId, users, go, openTitle: setModal, play: setPlaying, version, refresh, notify }
-  const Page = page === 'evidencias' && me?.role !== 'ADMIN' ? Home : PAGES[page] // evidencias: solo admin
+  const Page = ADMIN_PAGES.includes(page) && me?.role !== 'ADMIN' ? Home : PAGES[page] // la proteccion real esta en el backend
 
   if (checking) return <div className="loader" />
   if (!me) return <Login onLogin={setMe} />

@@ -82,6 +82,7 @@ class ApiTest {
     void accountsSeparateUsersFromAdmin() throws Exception {
         mvc.perform(get("/api/users/1/home")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/auth/showcase")).andExpect(status().isOk()).andExpect(jsonPath("$[0].genres").isArray());
+        mvc.perform(get("/api/genres")).andExpect(status().isOk()).andExpect(jsonPath("$.children").isArray());
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"usuario1\",\"password\":\"mala\"}")).andExpect(status().isUnauthorized());
 
