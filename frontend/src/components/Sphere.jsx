@@ -7,11 +7,11 @@ import React, { useEffect, useRef } from 'react'
  * la transicion entre estados se interpola suavemente. `energy` (0-1) reacciona a lo que escribe el usuario.
  */
 const STATES = {
-  idle:         { speed: 0.35, hue: 268, spread: 0.10, rings: 1, ringSpeed: 0.25, particles: 0,  glow: 0.55 },
-  listening:    { speed: 0.6,  hue: 250, spread: 0.16, rings: 3, ringSpeed: 0.7,  particles: 0,  glow: 0.75 },
-  thinking:     { speed: 1.6,  hue: 215, spread: 0.22, rings: 2, ringSpeed: 1.4,  particles: 18, glow: 0.8 },
-  responding:   { speed: 0.9,  hue: 285, spread: 0.18, rings: 4, ringSpeed: 1.0,  particles: 6,  glow: 0.9 },
-  recommending: { speed: 0.8,  hue: 305, spread: 0.2,  rings: 3, ringSpeed: 0.8,  particles: 28, glow: 1.0 },
+  idle:         { speed: 0.35, hue: 34, spread: 0.10, rings: 1, ringSpeed: 0.25, particles: 0,  glow: 0.55 },
+  listening:    { speed: 0.6,  hue: 28, spread: 0.16, rings: 3, ringSpeed: 0.7,  particles: 0,  glow: 0.75 },
+  thinking:     { speed: 1.6,  hue: 40, spread: 0.22, rings: 2, ringSpeed: 1.4,  particles: 18, glow: 0.8 },
+  responding:   { speed: 0.9,  hue: 24, spread: 0.18, rings: 4, ringSpeed: 1.0,  particles: 6,  glow: 0.9 },
+  recommending: { speed: 0.8,  hue: 36, spread: 0.2,  rings: 3, ringSpeed: 0.8,  particles: 28, glow: 1.0 },
 }
 
 export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = false }) {
@@ -50,8 +50,8 @@ export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = 
 
       if (light && !mini) { // sombra suave bajo la esfera
         const sh = ctx.createRadialGradient(c, c + R * 1.22, 0, c, c + R * 1.22, R * 0.9)
-        sh.addColorStop(0, 'rgba(60,40,120,0.16)')
-        sh.addColorStop(1, 'rgba(60,40,120,0)')
+        sh.addColorStop(0, 'rgba(98,71,31,0.16)')
+        sh.addColorStop(1, 'rgba(98,71,31,0)')
         ctx.fillStyle = sh
         ctx.fillRect(0, 0, W, W)
       }
@@ -59,7 +59,7 @@ export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = 
       // halo exterior
       const halo = ctx.createRadialGradient(c, c, R * 0.4, c, c, R * 1.7)
       halo.addColorStop(0, `hsla(${cur.hue},90%,${light ? 68 : 60}%,${(light ? 0.3 : 0.25) * cur.glow})`)
-      halo.addColorStop(1, `hsla(260,90%,${light ? 80 : 40}%,0)`)
+      halo.addColorStop(1, `hsla(34,90%,${light ? 80 : 40}%,0)`)
       ctx.fillStyle = halo
       ctx.fillRect(0, 0, W, W)
 

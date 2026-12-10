@@ -5,8 +5,8 @@ import { api, fmt } from '../api.js'
 
 // Paletas de los graficos por tema (Recharts necesita colores concretos en los atributos SVG)
 const PALETTE = {
-  light: { grid: 'rgba(28,25,45,.08)', axis: '#6e6b7b', old: '#b9b6c6', a: '#7c4dff', b: '#2f8fd8', c: '#e0559a', label: '#3c3a4a', err: '#16141f' },
-  dark: { grid: 'rgba(255,255,255,.08)', axis: '#9aa0c3', old: '#6b7194', a: '#9b5cff', b: '#5ec8ff', c: '#ff7ac6', label: '#cfd3ff', err: '#fff' },
+  light: { grid: 'rgba(98,71,31,.10)', axis: '#6b5a42', old: '#c4bdb2', a: '#62471f', b: '#a06d2b', c: '#d9a86c', label: '#4a3a22', err: '#2b2013' },
+  dark: { grid: 'rgba(238,235,229,.10)', axis: '#a89a86', old: '#6b5f4f', a: '#f9dab2', b: '#a06d2b', c: '#d2d2d2', label: '#eeebe5', err: '#fff' },
 }
 let C = PALETTE.light
 const tip = { contentStyle: { background: 'var(--surface-strong)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--text)', boxShadow: 'var(--shadow)', backdropFilter: 'blur(12px)' }, cursor: { fill: 'var(--surface-tint)' } }
