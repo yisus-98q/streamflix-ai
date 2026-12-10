@@ -23,7 +23,7 @@ function useOrbSize(ref) {
 }
 
 export default function Assistant() {
-  const { userId, users } = useContext(AppContext)
+  const { userId } = useContext(AppContext)
   const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
   const [state, setState] = useState('idle')
@@ -35,7 +35,6 @@ export default function Assistant() {
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('sf-voice') !== 'off')
   useEffect(() => stopSpeaking, [])
   const toggleSound = () => { if (soundOn) stopSpeaking(); localStorage.setItem('sf-voice', soundOn ? 'off' : 'on'); setSoundOn(!soundOn) }
-  const name = users.find((u) => u.id === userId)?.name?.split(' ')[0] ?? ''
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs])
   useEffect(() => {
@@ -88,7 +87,7 @@ export default function Assistant() {
       <section className="assistant-main">
       <header className="assistant-head">
         <div className="assistant-greet">
-          <h1>¡Hey{name && `, ${name}`}! ¿Qué tal?</h1>
+          <h1>¡Hey! ¿Qué tal?</h1>
           <p className="muted">Soy StreamFlix AI. ¿Qué película te gustaría descubrir hoy?</p>
         </div>
         <div className="assistant-tools">
