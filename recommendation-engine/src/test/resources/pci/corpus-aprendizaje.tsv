@@ -1,0 +1,37 @@
+# Corpus de evaluacion del APRENDIZAJE (PCI fase 5): escrito ANTES de entrenar el modelo; no se usa para entrenar.
+# Frases con temas que las reglas y el lexico no conocen. Formato: frase	genero esperado (- si ninguno)
+algo con una casa embrujada	Terror
+una historia de maldiciones	Terror
+algo sobrenatural para hoy	Terror
+una de criaturas de la noche	Terror
+una historia de reinos y profecías	Fantasía
+algo con hechizos y un reino perdido	Fantasía
+algo de corrupción y robos	Crimen
+una serie de asesinatos	Crimen
+una historia con un giro final	Suspenso
+algo de paranoia y obsesión	Suspenso
+una de astronautas	Ciencia ficción
+algo sobre inteligencia artificial	Ciencia ficción
+una historia del futuro	Ciencia ficción
+una de agujeros negros	Ciencia ficción
+algo de agentes y explosiones	Acción
+una de venganza	Acción
+una historia de persecuciones	Acción
+algo con bodas y enredos	Comedia
+algo absurdo	Comedia
+una historia de duelo y superación	Drama
+algo sobre la familia y la memoria	Drama
+una historia de pérdida	Drama
+algo sobre la naturaleza	Documental
+una serie sobre la sociedad	Documental
+algo de ciencia y tecnología	Documental
+un viaje a la selva	Aventura
+una expedición a la montaña	Aventura
+algo de supervivencia y rescate	Aventura
+una historia de cartas y reencuentros	Romance
+algo con animales para la familia	Animación
+quiero ver algo	-
+pon cualquier cosa	-
+algo para esta noche	-
+una película que dure poco	-
+lo que sea que tengas	-

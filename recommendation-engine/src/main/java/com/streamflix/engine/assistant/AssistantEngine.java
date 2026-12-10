@@ -145,6 +145,12 @@ public class AssistantEngine {
         // --- filtros
         Set<String> genres = new LinkedHashSet<>();
         GENRE_WORDS.forEach((w, g) -> { if (q.contains(w)) genres.add(g); });
+        // PCI fase 5: si las reglas no reconocen genero, lo intenta el modelo aprendido (entrenado en Python)
+        if (genres.isEmpty()) LearnedGenres.model().predict(text).ifPresent(p -> {
+            genres.add(p.genre());
+            understood.put("generoAprendido", Map.of("genero", p.genre(), "probabilidad", Math.round(p.probability() * 100) / 100.0,
+                    "palabras", p.words()));
+        });
         String type = q.contains("serie") ? "SERIE" : q.matches(".*\\b(pelicula|peli|film)s?\\b.*") ? "PELICULA" : null;
         Integer maxDur = null, minDur = null;
         if (q.contains("esta noche") || q.contains("hoy") || q.contains("rapid")) maxDur = 130;

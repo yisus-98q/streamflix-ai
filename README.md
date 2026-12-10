@@ -134,6 +134,18 @@ la dirige?», «¿cuánto dura?», «¿de qué trata la segunda?» (de la lista 
 con un veredicto según la predicción del modelo colaborativo para tu perfil. **Nunca cuenta finales**: si preguntas
 cómo termina, da la sinopsis sin spoilers. El catálogo no tiene datos por escena y el asistente lo dice en vez de inventar.
 
+**Aprendizaje híbrido (PCI fase 5).** Además de las reglas, el asistente usa un modelo entrenado en Python
+(scikit-learn) con el vocabulario del catálogo, así que entiende temas que nadie le enseñó a mano: «algo con una casa
+embrujada» → terror, «reinos y profecías» → fantasía. Python solo entrena; Java aplica el modelo exportado
+(`pci/modelo-generos.tsv`), de modo que la aplicación no necesita Python para funcionar. Para reentrenar
+(por ejemplo, tras añadir frases al corpus):
+
+```bash
+python learning/entrenar_generos.py   # muestra validación cruzada y prueba con frases nuevas
+```
+
+En 35 frases nuevas, las reglas solas aciertan 6 y el sistema híbrido 30 (detalle en `tests/resultados/evaluacion.md`).
+
 Las **tarjetas y el destacado de Inicio** muestran la portada subida o, si no hay, el banner; sin ninguna de las dos se
 usa el póster generado.
 

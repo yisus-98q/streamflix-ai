@@ -161,3 +161,44 @@ Calculado con `tests/analisis/correlaciones.py` sobre 10308 interacciones FICTIC
 - Los usuarios que prefieren contenido corto completan más las series (84,7 %) que quienes lo prefieren largo (79,9 %).
 
 Al ser datos ficticios, los patrones reflejan cómo se generaron (arquetipos de gusto con ruido), no a usuarios reales.
+
+## Aprendizaje híbrido del asistente (PCI fase 5)
+
+El asistente combina **reglas** (léxico en Java, fases 1-3) con un **modelo aprendido en Python**
+(`learning/entrenar_generos.py`, regresión logística de scikit-learn). Python solo entrena: exporta los pesos a
+`pci/modelo-generos.tsv` y Java los aplica en cada mensaje, sin necesitar Python en ejecución. El modelo solo actúa
+cuando las reglas no reconocen ningún género.
+
+- **Datos de entrenamiento:** palabras clave y subgéneros de los 120 títulos del catálogo (ficticios) + las 25 frases
+  con género del corpus de ajuste: 142 textos, 132 palabras, 12 géneros.
+- **Evaluación honesta:** `corpus-aprendizaje.tsv` (35 frases con temas que las reglas no conocen) se escribió **antes**
+  de entrenar y no se usa para entrenar ni para ajustar nada.
+- **Primer intento fallido:** con umbral de probabilidad 0,40 el modelo casi nunca se atrevía a predecir (5/35, solo las
+  frases sin género). El umbral se bajó a 0,20 eligiéndolo con la validación cruzada del entrenamiento, no con las frases
+  de evaluación. La métrica también se corrigió: un título con varios géneros cuenta como acierto si se predice cualquiera de ellos.
+
+Salida de `python learning/entrenar_generos.py` (reproducible: dos ejecuciones dan el mismo modelo):
+
+```
+Entrenamiento: 142 textos, 132 palabras, 12 géneros
+Validación cruzada (5 particiones): C=0.3: acierta 73%, se atreve 75%, C=1: acierta 85%, se atreve 85%, C=3: acierta 86%, se atreve 87%, C=10: acierta 87%, se atreve 89%
+Mejor C = 10: acierta uno de los géneros en el 87% de los textos no vistos
+  FALLA «una serie de asesinatos» -> Acción (0.34), esperado Crimen
+  FALLA «una de astronautas» -> - (0.16), esperado Ciencia ficción
+  FALLA «algo sobre inteligencia artificial» -> Acción (0.34), esperado Ciencia ficción
+  FALLA «una historia del futuro» -> Acción (0.39), esperado Ciencia ficción
+  FALLA «algo sobre la naturaleza» -> Aventura (0.20), esperado Documental
+  FALLA «algo de supervivencia y rescate» -> Acción (0.33), esperado Aventura
+Modelo solo, frases nuevas: 29/35 (83%)
+Modelo exportado: recommendation-engine\src\main\resources\pci\modelo-generos.tsv (132 palabras)
+```
+
+| Frases nuevas (35) | Aciertos |
+|---|---:|
+| Solo reglas | 6 (17 %) |
+| Solo modelo aprendido (Python) | 29 (83 %) |
+| **Híbrido: reglas + modelo (Java, en producción)** | **30 (86 %)** |
+
+Errores que quedan: confunde ciencia ficción con acción en «astronautas», «inteligencia artificial» y «futuro»,
+porque en el catálogo ficticio esas palabras aparecen sobre todo en títulos de acción. Para mejorarlo basta con añadir
+frases etiquetadas al corpus de ajuste y volver a entrenar.

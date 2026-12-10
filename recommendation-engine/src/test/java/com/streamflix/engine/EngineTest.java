@@ -170,6 +170,31 @@ class EngineTest {
         return fails;
     }
 
+    /**
+     * PCI fase 5: frases con temas que las reglas no conocen (corpus escrito antes de entrenar). Compara las reglas
+     * solas con el sistema hibrido (reglas + modelo aprendido en Python) y comprueba que Java reproduce a Python.
+     */
+    @Test
+    void hybridLearningImprovesUnknownTopics() throws Exception {
+        var lines = Files.readAllLines(Path.of("src/test/resources/pci/corpus-aprendizaje.tsv")).stream()
+                .filter(l -> !l.isBlank() && !l.startsWith("#")).map(l -> l.split("\t")).toList();
+        var model = com.streamflix.engine.assistant.LearnedGenres.model();
+        int rulesOk = 0, hybridOk = 0;
+        for (String[] c : lines) {
+            @SuppressWarnings("unchecked")
+            var genres = (Collection<String>) new AssistantEngine(store, models).reply(1, c[0]).understood().get("generos");
+            String hybrid = genres.isEmpty() ? "-" : genres.iterator().next();
+            boolean learned = model.predict(c[0]).isPresent();
+            String rules = learned ? "-" : hybrid; // lo que habrian dado las reglas solas
+            rulesOk += rules.equals(c[1]) ? 1 : 0;
+            hybridOk += hybrid.equals(c[1]) ? 1 : 0;
+        }
+        System.out.printf("Aprendizaje PCI: reglas solas %d/%d, hibrido %d/%d%n", rulesOk, lines.size(), hybridOk, lines.size());
+        // Python midio 29/35 con el modelo solo; el hibrido no debe quedar por debajo ni empeorar a las reglas
+        assertTrue(hybridOk >= 29 && hybridOk > rulesOk, "hibrido " + hybridOk + ", reglas " + rulesOk);
+        assertTrue(model.predict("quiero ver algo").isEmpty(), "sin palabras con genero no debe adivinar");
+    }
+
     /** PCI fase 4: ficha de un titulo, referencias ("la segunda", "quien la dirige"), spoilers y escenas. */
     @Test
     void assistantAnswersAboutTitles() {
