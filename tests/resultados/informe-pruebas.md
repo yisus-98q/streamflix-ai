@@ -52,7 +52,7 @@ OK   carpeta e informacion.json — capitulos, imagenes, informacion.json, porta
 | Gestión de películas y capítulos | `adminCreatesTitleWithFolderStructureAndOnlyAdminCan`, `episodesGetNumberedFolders`, E2E 5-6 y 14 | Verificado |
 | Carga de imágenes y vídeos | `uploadValidatesContentAndServesSignedRanges` (png y mp4 válidos; rechaza un .exe renombrado, una extensión no permitida y un tipo incoherente), `scanRegistersOnlyValidDroppedFiles`, E2E 7 | Verificado |
 | Reproducción | Servicio del vídeo con URL firmada y peticiones Range (206): test y E2E 9-11 | Verificado en el servidor. **No verificado** en un navegador |
-| Base de datos | Todas las pruebas escriben y leen de H2 en modo PostgreSQL; integridad referencial con claves foráneas en `schema.sql` | Verificado en H2. **No ejecutado** contra PostgreSQL 16 |
+| Base de datos | Pruebas JUnit en H2 modo PostgreSQL. Contra **PostgreSQL 18.6** (clúster del proyecto, puerto 5434): creación de las 9 tablas, siembra, registro y login con curl (10 casos: alta, duplicado 409, contraseña corta 400, login correcto e incorrecto 401, `/auth/me`, acceso propio, acceso ajeno 403, sin token 401, logout) y la cuenta creada **sigue existiendo tras reiniciar el backend** | Verificado. Las 25 pruebas JUnit y el recorrido E2E solo se han ejecutado en H2 |
 | Asistente IA | `ApiTest.assistantReturnsCatalogTitles`, `EngineTest.assistantHandlesSpecExamples` (solo devuelve títulos del catálogo) | Verificado |
 | Ficha de producción | `productionSheetStoresContextChecklistAndBuildsCoverPrompt` | Verificado |
 | Métricas (Precision, Recall, F1, NDCG, RMSE, MAE, validación cruzada) | `EngineTest.f1IsHarmonicMeanOfPrecisionAndRecall`; informe regenerado: las métricas previas no cambian y el dataset regenerado es idéntico byte a byte | Verificado |
@@ -62,7 +62,7 @@ OK   carpeta e informacion.json — capitulos, imagenes, informacion.json, porta
 - **Interfaz:** el frontend compila (`vite build`) y el servidor de desarrollo transforma sin errores todos los
   módulos modificados, pero las pantallas nuevas (registro, Administración, reproductor con vídeo real) **no se han
   revisado visualmente** en un navegador.
-- **PostgreSQL:** las pruebas usan H2. El esquema usa SQL estándar compatible, pero no se ha ejecutado contra PostgreSQL 16.
+- **PostgreSQL:** las pruebas automáticas y el E2E usan H2; contra PostgreSQL 18.6 se verificaron esquema, siembra, registro, login y persistencia (ver tabla).
 - Las URLs firmadas de multimedia caducan a las 6 h y al reiniciar el backend (la interfaz las vuelve a pedir al abrir el título).
 - No se generan miniaturas de vídeo (requeriría ffmpeg). La casilla «Publicar película» del checklist es informativa: no oculta títulos sin publicar.
 - Las sesiones se guardan en memoria: reiniciar el backend obliga a iniciar sesión de nuevo.
