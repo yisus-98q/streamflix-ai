@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import { api } from '../api.js'
+import Insights from './Insights.jsx'
 
 // Panel de administracion. La interfaz solo se muestra al ADMIN, pero la proteccion real esta en el backend (/api/admin).
 const EMPTY = { title: '', type: 'PELICULA', genres: [], subgenre: '', year: new Date().getFullYear(), durationMin: 100, episodes: 1,
@@ -14,11 +15,11 @@ export default function Admin() {
     <section>
       <h1 className="page-title">Administración</h1>
       <div className="tabs" role="tablist">
-        {[['catalogo', 'Catálogo y multimedia'], ['cuentas', 'Cuentas y permisos']].map(([k, l]) => (
+        {[['catalogo', 'Catálogo y multimedia'], ['cuentas', 'Cuentas y permisos'], ['evidencias', 'Evidencias y estadísticas']].map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
-      {tab === 'catalogo' ? <Catalog /> : <Accounts />}
+      {tab === 'catalogo' ? <Catalog /> : tab === 'cuentas' ? <Accounts /> : <Insights embedded />}
     </section>
   )
 }
@@ -148,6 +149,12 @@ function MediaPanel({ id }) {
   }) }
   const doEpisode = (e) => { e.preventDefault(); run(async () => { const r = await api.addEpisode(id, epName); notify(`Capítulo ${r.number} creado`); setEpName('') }) }
   const doScan = () => run(async () => setScan(await api.scanMedia(id)))
+  const [confirmId, setConfirmId] = useState(null) // retirar en dos pasos, sin dialogos del navegador
+  const doRetire = (m) => {
+    if (confirmId !== m.id) return setConfirmId(m.id)
+    setConfirmId(null)
+    run(async () => { const r = await api.retireMedia(id, m.id); notify(`Recurso retirado a ${r.trash}`) })
+  }
 
   if (!d) return <div className="loader" />
   const folder = `STREAMFLIX/PELICULAS/PELICULA_${String(id).padStart(3, '0')}`
@@ -192,7 +199,11 @@ function MediaPanel({ id }) {
             <tr key={m.id}>
               <td>{KIND_LABEL[m.kind]}</td><td><code className="tiny">{m.path}</code></td>
               <td>{d.episodes.find((e) => e.id === m.episodeId)?.number ?? '—'}</td><td>{mb(m.sizeBytes)}</td>
-              <td><a href={m.url} target="_blank" rel="noreferrer">Ver</a></td>
+              <td className="row-actions">
+                <a href={m.url} target="_blank" rel="noreferrer">Ver</a>
+                <button className={'link-btn' + (confirmId === m.id ? ' danger' : '')} onClick={() => doRetire(m)} disabled={busy}
+                  title="Mueve el archivo a STREAMFLIX/_papelera (no se borra)">{confirmId === m.id ? '¿Retirar?' : 'Retirar'}</button>
+              </td>
             </tr>
           ))}
         </tbody>

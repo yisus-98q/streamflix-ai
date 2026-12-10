@@ -98,6 +98,13 @@ public class AdminController {
         }
     }
 
+    /** Retira un recurso: el archivo pasa a la papelera multimedia y deja de mostrarse en la web. */
+    @DeleteMapping("/titles/{id}/media/{assetId}")
+    public Map<String, Object> retireMedia(@PathVariable int id, @PathVariable int assetId) throws IOException {
+        engine.requireTitle(id);
+        return media.retire(id, assetId);
+    }
+
     /** Registra los archivos que el administrador copio a mano en las carpetas del titulo (validados igual que una subida). */
     @PostMapping("/titles/{id}/scan")
     public Map<String, Object> scan(@PathVariable int id) throws IOException {

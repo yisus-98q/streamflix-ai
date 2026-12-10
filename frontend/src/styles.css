@@ -559,3 +559,8 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 10px; font-
 .check input { accent-color: var(--accent); width: 16px; height: 16px; }
 .prompt-box { border: 1px dashed var(--border-strong); border-radius: 12px; padding: 12px; }
 .prompt-box .inline-form { justify-content: space-between; }
+/* Administración: acciones por fila de la tabla multimedia */
+.row-actions { display: flex; gap: 12px; align-items: center; white-space: nowrap; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn.danger { color: var(--tag-lo-text); font-weight: 600; }
+.link-btn:disabled { opacity: 0.5; cursor: default; }

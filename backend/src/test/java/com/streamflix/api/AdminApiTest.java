@@ -156,6 +156,33 @@ class AdminApiTest {
     }
 
     @Test
+    void retireMovesFileToTrashAndOnlyAdminCan() throws Exception {
+        String admin = admin();
+        int id = createTitle(admin, "Pelicula Papelera Prueba");
+        String body = mvc.perform(multipart("/api/admin/titles/" + id + "/media").file(new MockMultipartFile("file", "clip.mp4", "video/mp4", MP4))
+                .param("kind", "VIDEO").header("Authorization", admin)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        int assetId = JsonPath.read(body, "$.id");
+        String url = JsonPath.read(body, "$.url");
+        java.nio.file.Path original = java.nio.file.Path.of("target/test-media").resolve((String) JsonPath.read(body, "$.path"));
+        assertThat(original).exists();
+
+        mvc.perform(delete("/api/admin/titles/" + id + "/media/" + assetId).header("Authorization", login("usuario1", "demo-test")))
+                .andExpect(status().isForbidden());
+        mvc.perform(delete("/api/admin/titles/" + (id + 1000) + "/media/" + assetId).header("Authorization", admin))
+                .andExpect(status().isNotFound());
+        String retired = mvc.perform(delete("/api/admin/titles/" + id + "/media/" + assetId).header("Authorization", admin))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        // el archivo no se borra: se mueve a la papelera, fuera de PELICULAS, y deja de mostrarse
+        assertThat(original).doesNotExist();
+        assertThat(java.nio.file.Path.of("target/test-media").resolve((String) JsonPath.read(retired, "$.trash"))).exists().hasBinaryContent(MP4);
+        assertThat((String) JsonPath.read(retired, "$.trash")).startsWith("_papelera/");
+        mvc.perform(get("/api/titles/" + id).header("Authorization", admin)).andExpect(jsonPath("$.media.length()").value(0));
+        mvc.perform(get(url)).andExpect(status().is4xxClientError());
+        mvc.perform(post("/api/admin/titles/" + id + "/scan").header("Authorization", admin)).andExpect(jsonPath("$.registered").value(0));
+    }
+
+    @Test
     void scanRegistersOnlyValidDroppedFiles() throws Exception {
         String admin = admin();
         int id = createTitle(admin, "Pelicula Escaneo Prueba");

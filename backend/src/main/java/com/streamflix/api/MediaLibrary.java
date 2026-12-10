@@ -235,6 +235,24 @@ public class MediaLibrary {
         try (InputStream in = Files.newInputStream(p)) { return in.readNBytes(16); }
     }
 
+    /**
+     * Retira un recurso del titulo: el archivo se MUEVE a STREAMFLIX/_papelera/PELICULA_NNN/ (no se borra) y deja de estar
+     * registrado. La papelera queda fuera de PELICULAS, asi que un escaneo posterior no lo vuelve a registrar.
+     */
+    public synchronized Map<String, Object> retire(int titleId, int assetId) throws IOException {
+        var rows = jdbc.queryForList("SELECT rel_path FROM media_assets WHERE id=? AND title_id=?", assetId, titleId);
+        if (rows.isEmpty()) throw new EngineService.NotFound("Ese recurso no pertenece al título");
+        String relPath = (String) rows.get(0).get("rel_path");
+        Path file = root.resolve(relPath).normalize();
+        if (!file.startsWith(root)) throw new IllegalArgumentException("Ruta fuera de la carpeta multimedia");
+        Path trashDir = root.resolve("_papelera").resolve("PELICULA_%03d".formatted(titleId));
+        Files.createDirectories(trashDir);
+        Path target = trashDir.resolve(Instant.now().toEpochMilli() + "-" + file.getFileName());
+        if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) Files.move(file, target);
+        jdbc.update("DELETE FROM media_assets WHERE id=? AND title_id=?", assetId, titleId);
+        return Map.of("id", assetId, "trash", rel(target));
+    }
+
     /** Recursos registrados de un titulo, con URL firmada temporal. */
     public List<Map<String, Object>> assets(int titleId) {
         return jdbc.queryForList("SELECT * FROM media_assets WHERE title_id=? ORDER BY kind, episode_id, id", titleId).stream()

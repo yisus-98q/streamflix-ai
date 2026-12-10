@@ -72,7 +72,7 @@ export function Survey({ onSent }) {
   )
 }
 
-export default function Insights() {
+export default function Insights({ embedded = false }) {
   const { theme } = useContext(AppContext)
   C = PALETTE[theme] || PALETTE.light
   const [stats, setStats] = useState(null)
@@ -104,7 +104,7 @@ export default function Insights() {
 
   return (
     <div className="insights">
-      <h1 className="page-title">Evidencias y pruebas</h1>
+      {!embedded && <h1 className="page-title">Evidencias y pruebas</h1>}
       <p className="notice glass">⚠ Todas las cifras proceden de pruebas con el <b>conjunto de datos ficticio</b> generado para este proyecto. No son resultados de una empresa real.</p>
 
       {stats && (

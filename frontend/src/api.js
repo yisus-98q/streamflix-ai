@@ -69,6 +69,7 @@ export const api = {
     return upload(`/admin/titles/${id}/media`, f)
   },
   scanMedia: (id) => req(`/admin/titles/${id}/scan`, { method: 'POST' }),
+  retireMedia: (id, assetId) => req(`/admin/titles/${id}/media/${assetId}`, { method: 'DELETE' }),
   production: (id) => req(`/admin/titles/${id}/production`),
   saveProduction: (id, body) => req(`/admin/titles/${id}/production`, { method: 'PUT', body }),
   accounts: () => req('/admin/accounts'),
