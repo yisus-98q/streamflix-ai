@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react'
 /**
  * Esfera de StreamFlix AI DJ dibujada en <canvas>.
  * Estados: idle (inactivo), listening (escuchando), thinking (pensando), responding (respondiendo),
- * recommending (recomendando). Cada estado cambia velocidad, color, anillos y particulas;
+ * recommending (recomendando), error.  Cada estado cambia velocidad, color, anillos y particulas;
  * la transicion entre estados se interpola suavemente. `energy` (0-1) reacciona a lo que escribe el usuario.
  */
 const STATES = {
@@ -12,6 +12,7 @@ const STATES = {
   thinking:     { speed: 1.6,  hue: 40, spread: 0.22, rings: 2, ringSpeed: 1.4,  particles: 18, glow: 0.8 },
   responding:   { speed: 0.9,  hue: 24, spread: 0.18, rings: 4, ringSpeed: 1.0,  particles: 6,  glow: 0.9 },
   recommending: { speed: 0.8,  hue: 36, spread: 0.2,  rings: 3, ringSpeed: 0.8,  particles: 28, glow: 1.0 },
+  error:        { speed: 0.25, hue: 8,  spread: 0.06, rings: 0, ringSpeed: 0.1,  particles: 0,  glow: 0.4 },
 }
 
 export default function Sphere({ size = 320, state = 'idle', energy = 0, mini = false }) {

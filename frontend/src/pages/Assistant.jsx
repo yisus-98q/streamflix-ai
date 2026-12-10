@@ -5,9 +5,22 @@ import Sphere from '../components/Sphere.jsx'
 import TitleCard from '../components/TitleCard.jsx'
 import { speak, stopSpeaking, voiceAvailable } from '../voice.js'
 
-const EXAMPLES = ['Recomiéndame una película de ciencia ficción', 'Quiero ver algo parecido a Interstellar', 'Recomiéndame una película de suspenso para esta noche',
-  '¿Qué película se adapta a mis gustos?', 'Recomiéndame algo que todavía no haya visto', 'Analiza mis gustos', 'Una serie de comedia reciente']
-const STATE_LABEL = { idle: 'Inactivo', listening: 'Escuchando', thinking: 'Pensando', responding: 'Respondiendo', recommending: 'Recomendando' }
+const EXAMPLES = ['Recomiéndame una película.', 'Quiero una historia emocionante.', '¿Qué película está siendo popular?', 'Cuéntame las escenas más emotivas.']
+const STATE_LABEL = { idle: 'En reposo', listening: 'Escuchando', thinking: 'Procesando', responding: 'Respondiendo', recommending: 'Recomendando', error: 'Error' }
+
+// Tamano de la esfera segun el hueco disponible: siempre cuadrada, sin deformarse
+function useOrbSize(ref) {
+  const [size, setSize] = useState(220)
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect
+      setSize(Math.max(110, Math.min(360, Math.floor(Math.min(width, height) / 10) * 10))) // pasos de 10 px: no recrea el canvas a cada pixel
+    })
+    ro.observe(ref.current)
+    return () => ro.disconnect()
+  }, [ref])
+  return size
+}
 
 export default function Assistant() {
   const { userId, users } = useContext(AppContext)
@@ -16,6 +29,8 @@ export default function Assistant() {
   const [state, setState] = useState('idle')
   const [typed, setTyped] = useState(0)
   const endRef = useRef(null)
+  const orbRef = useRef(null)
+  const orb = useOrbSize(orbRef)
   // Sonido: lee las respuestas con la voz del sistema; se recuerda la eleccion (clave previa sf-voice)
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('sf-voice') !== 'off')
   useEffect(() => stopSpeaking, [])
@@ -52,24 +67,31 @@ export default function Assistant() {
       if (r.items?.length) setTimeout(() => setState((s) => (s === 'recommending' ? 'idle' : s)), 6000)
     } catch (e) {
       setMsgs((m) => [...m, { from: 'ai', text: 'No pude consultar el motor de recomendaciones: ' + e.message }])
-      setState('idle')
+      setState('error')
+      setTimeout(() => setState((s) => (s === 'error' ? 'idle' : s)), 3000)
     }
   }
 
   return (
     <div className="assistant">
-      <header className="assistant-head">
-        <div className={'sphere-wrap state-' + state}>
-          <Sphere size={64} state={state} energy={state === 'listening' ? Math.min(1, typed / 30) : 0} />
+      <aside className="assistant-orb">
+        <div className="orb-box" ref={orbRef}>
+          <div className={'sphere-wrap state-' + state}>
+            <Sphere size={orb} state={state} energy={state === 'listening' ? Math.min(1, typed / 30) : 0} />
+          </div>
         </div>
+        <span className="state-pill" aria-live="polite" title="Motor conversacional local con tu historial del catálogo de prueba">
+          <span className={'state-dot ' + state} /> {STATE_LABEL[state]}
+        </span>
+      </aside>
+
+      <section className="assistant-main">
+      <header className="assistant-head">
         <div className="assistant-greet">
-          <h1>Bienvenido{name && `, ${name}`}</h1>
-          <p className="muted">¿En qué te podemos ayudar?</p>
+          <h1>¡Hey{name && `, ${name}`}! ¿Qué tal?</h1>
+          <p className="muted">Soy StreamFlix AI. ¿Qué película te gustaría descubrir hoy?</p>
         </div>
         <div className="assistant-tools">
-          <span className="state-pill glass" aria-live="polite" title="Motor conversacional local con tu historial del catálogo de prueba">
-            <span className={'state-dot ' + state} /> {STATE_LABEL[state]}
-          </span>
           {voiceAvailable && (
             <button className="chip-btn" onClick={toggleSound} aria-pressed={soundOn} title="Leer las respuestas en voz alta">
               {soundOn ? '🔊 Sonido: activo' : '🔇 Sonido: inactivo'}
@@ -78,7 +100,7 @@ export default function Assistant() {
         </div>
       </header>
 
-      <div className="chat glass">
+      <div className="chat">
         <div className="chat-log" aria-live="polite">
           {msgs.length === 0 && (
             <div className="suggestions">
@@ -120,11 +142,14 @@ export default function Assistant() {
           <div ref={endRef} />
         </div>
         <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send() }}>
-          <input value={text} placeholder="Escribe: «algo de terror corto para hoy»…" aria-label="Mensaje para StreamFlix AI"
+          {/* shortcut: el reconocimiento de voz llega con la fase de voz de PCI; hasta entonces el boton esta desactivado */}
+          <button type="button" className="mic-btn" disabled aria-label="Hablar (próximamente)" title="Hablar con StreamFlix AI: próximamente">🎙</button>
+          <input value={text} placeholder="Escribe o habla conmigo…" aria-label="Mensaje para StreamFlix AI"
             onChange={(e) => { setText(e.target.value); setTyped(e.target.value.length); if (state === 'idle' || state === 'recommending') setState('listening') }} />
           <button className="btn primary" disabled={!text.trim() || state === 'thinking'}>Enviar</button>
         </form>
       </div>
+      </section>
     </div>
   )
 }
