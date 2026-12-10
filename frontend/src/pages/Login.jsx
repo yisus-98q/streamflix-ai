@@ -89,7 +89,6 @@ export default function Login({ onLogin }) {
         <button type="button" className="btn ghost" onClick={() => { setMode(mode === 'registro' ? 'login' : 'registro'); setError(null) }}>
           {mode === 'registro' ? '¿Ya tienes cuenta? Inicia sesión' : '¿Eres nuevo? Crea tu cuenta'}
         </button>
-        <p className="tiny muted">Cuentas de demostración: <code>usuario1</code> … <code>usuario200</code> y <code>admin</code>. Las contraseñas están en el README.</p>
       </form>
     </main>
   )

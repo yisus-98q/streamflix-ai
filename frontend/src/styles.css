@@ -518,7 +518,7 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 10px; font-
 }
 
 /* ---------- Registro, administracion y multimedia real ---------- */
-.login-card { max-height: calc(100vh - 32px); overflow-y: auto; }
+.login-card { max-height: calc(100dvh - 40px); overflow-y: auto; scrollbar-width: none; } /* 40 = relleno de .login; solo el registro, mas largo, puede necesitar desplazarse en pantallas bajas */
 .reg-genres, .admin-form fieldset { border: 0; padding: 0; margin: 0; text-align: left; }
 .reg-genres legend, .admin-form legend { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
 .reg-genres .chips { justify-content: center; margin: 0; }
@@ -593,4 +593,18 @@ details summary { cursor: pointer; color: var(--accent); margin-top: 10px; font-
   .assistant { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
   .assistant-orb { flex-direction: row; }
   .orb-box { flex: 0 0 auto; width: 120px; height: 120px; }
+}
+/* Acceso en pantallas bajas: esfera y espacios mas compactos para que la tarjeta quepa sin desplazarse */
+@media (max-height: 720px) {
+  .login-card { padding: 22px 28px; gap: 10px; }
+  .login-sphere .sphere { width: 96px !important; height: 96px !important; }
+}
+@media (max-height: 580px) {
+  .login-sphere .sphere { width: 64px !important; height: 64px !important; }
+  .login-card { gap: 8px; padding: 18px 26px; }
+}
+@media (max-height: 600px) {
+  .assistant .suggestion { padding: 2px; font-size: 0.9rem; }
+  .assistant .suggestions { gap: 2px; }
+  .assistant-greet h1 { font-size: 1.3rem; }
 }
