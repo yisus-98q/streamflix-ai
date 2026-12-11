@@ -12,10 +12,10 @@
 | Servidores de aplicación | 1 instancia con el backend Spring Boot | Microservicios en Kubernetes con autoescalado, varias regiones |
 | Servidores de inferencia | El motor corre dentro del backend | Servicio de recomendación separado: generación de candidatos offline + ranking online con GPU/CPU, caché de resultados |
 | Base de datos | PostgreSQL (o H2 de demostración) | PostgreSQL gestionado (perfiles, catálogo) + almacén de eventos (Kafka) + base clave-valor para recomendaciones precalculadas |
-| Almacenamiento de imágenes y video | Pósters SVG generados; sin video | Almacenamiento de objetos con múltiples codificaciones por título (bitrates/resoluciones) |
+| Almacenamiento de imágenes y video | Carpeta local `STREAMFLIX/` con portadas, banners, imágenes y vídeos subidos desde Administración; streaming con URL firmada y peticiones Range | Almacenamiento de objetos con múltiples codificaciones por título (bitrates/resoluciones) |
 | CDN | No necesaria | CDN global; las grandes plataformas además instalan cachés propias en los proveedores de internet |
 | Monitoreo | Logs de Spring Boot | Métricas, trazas y alertas (Prometheus/Grafana u observabilidad gestionada), pruebas A/B |
-| Seguridad y autenticación | Usuarios de prueba sin contraseña | OAuth 2.0/OIDC, MFA, cifrado en tránsito y en reposo, DRM para el contenido, WAF, cumplimiento de protección de datos |
+| Seguridad y autenticación | Cuentas con contraseña (hash PBKDF2-SHA256), roles ADMIN/USUARIO, sesión por token, URLs de medios firmadas con HMAC | OAuth 2.0/OIDC, MFA, cifrado en tránsito y en reposo, DRM para el contenido, WAF, cumplimiento de protección de datos |
 
 ## Presupuesto del prototipo
 
